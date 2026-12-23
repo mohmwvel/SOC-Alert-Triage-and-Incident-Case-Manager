@@ -1,0 +1,25 @@
+name: SOC tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: soc-alert-triage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install Playwright Chromium
+        run: python -m playwright install chromium
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Run external UI smoke test
+        run: python ui_smoke_test.py

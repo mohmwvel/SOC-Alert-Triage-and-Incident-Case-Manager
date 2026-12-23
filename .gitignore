@@ -1,0 +1,23 @@
+# Python environments
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Streamlit
+.streamlit/
+
+# CIC-IDS2017 datasets
+MachineLearningCVE/
+soc-alert-triage/testing-data/
+
+# Generated data and artifacts
+soc-alert-triage/dataset_manager_store/
+*.joblib
+*.pkl
+
+# Secrets
+.env
+.env.*
+!.env.example

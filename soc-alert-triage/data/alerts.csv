@@ -1,0 +1,21 @@
+alert_id,timestamp,source,username,host,source_ip,event_type,description,severity_hint
+A001,2026-12-01 08:14:22,EDR,user_amira,WS-FIN-01,10.10.1.23,Login,Successful login during working hours,low
+A002,2026-12-01 08:40:05,EDR,user_omar,WS-HR-03,10.10.2.41,Process,Office document started PowerShell,high
+A003,2026-12-01 09:02:17,Firewall,svc_backup,SRV-FILE-01,10.10.5.10,Connection,Connection to a new external IP on port 443,medium
+A004,2026-12-01 09:15:48,AuthServer,user_mona,VPN-GW-01,203.0.113.45,Login,"Three failed logins, then a success",high
+A005,2026-12-01 10:03:11,EDR,user_youssef,WS-DEV-07,10.10.3.19,FileAccess,Bulk read of a shared folder,medium
+A006,2026-12-01 10:30:00,IDS,unknown,WS-DEV-07,10.10.3.19,Signature,Known scanner signature matched,low
+A007,2026-12-01 11:12:39,EDR,user_hana,WS-FIN-02,10.10.1.31,Login,Login from a new device,medium
+A008,2026-12-01 11:45:02,AuthServer,user_karim,VPN-GW-01,198.51.100.77,Login,Failed login for an unknown username,medium
+A009,2026-12-01 13:20:55,EDR,user_omar,WS-HR-03,10.10.2.41,FileAccess,Many files renamed in a short time,high
+A010,2026-12-01 14:05:31,Firewall,unknown,FW-EDGE-01,198.51.100.200,Block,Inbound connection blocked on port 3389,low
+A011,2026-12-01 15:22:18,EDR,user_amira,WS-FIN-01,10.10.1.23,Process,Scheduled task created,medium
+A012,2026-12-02 08:05:44,AuthServer,user_mona,VPN-GW-01,203.0.113.45,Login,Successful login after failed attempts,high
+A013,2026-12-02 09:30:12,EDR,svc_backup,SRV-FILE-01,10.10.5.10,Process,Backup job started outside its schedule,low
+A014,2026-12-02 10:48:09,IDS,unknown,WS-DEV-07,10.10.3.19,Signature,Port scan pattern from an internal host,high
+A015,2026-12-02 12:17:33,EDR,user_hana,WS-FIN-02,10.10.1.31,Login,Password changed,low
+A016,2026-12-02 13:44:27,Firewall,unknown,FW-EDGE-01,203.0.113.99,Allow,Outbound DNS to an unusual resolver,medium
+A017,2026-12-02 14:59:01,EDR,user_youssef,WS-DEV-07,10.10.3.19,Process,Known developer tool started,low
+A018,2026-12-02 16:11:45,AuthServer,user_karim,VPN-GW-01,198.51.100.77,Login,Repeated failures from the same IP,high
+A019,2026-12-02 17:02:30,EDR,user_omar,,10.10.2.41,Process,Process with no host name,medium
+A020,,EDR,user_amira,WS-FIN-01,10.10.1.23,Login,Alert with no timestamp,low
