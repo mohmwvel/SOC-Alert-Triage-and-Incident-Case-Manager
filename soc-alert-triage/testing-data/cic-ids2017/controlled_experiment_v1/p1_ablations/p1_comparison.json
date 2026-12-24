@@ -16,7 +16,7 @@
       "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\model.joblib",
       "model_sha256": "51b37a9fc1825cecde00691b49c570aefd49cc51a335d3d1bba462ef40d9e53a",
       "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\feature_columns.json",
-      "feature_columns_sha256": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+      "feature_columns_sha256": "8c82af3ff643a41a721fe2a614a7b94882a39a3e6831bcff1d0946ef09a5badc",
       "roc_auc": 0.9441945662213882,
       "pr_auc": 0.8850262538330985,
       "primary_fpr_le_1pct": {
@@ -464,7 +464,7 @@
       "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\ablation_76_no_port_dup\\model.joblib",
       "model_sha256": "8d86356842491525938c1eaab1219883b4ce8fed071a44820e37fd264a1de897",
       "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\ablation_76_no_port_dup\\feature_columns.json",
-      "feature_columns_sha256": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+      "feature_columns_sha256": "8c82af3ff643a41a721fe2a614a7b94882a39a3e6831bcff1d0946ef09a5badc",
       "roc_auc": 0.4141736702029025,
       "pr_auc": 0.3062647954081282,
       "primary_fpr_le_1pct": {

@@ -1,0 +1,3 @@
+Timestamp,Source IP,Destination IP,Destination Port,Flow Duration,Label
+2017-07-06 13:00:00,10.0.0.13,10.0.0.14,80,1000,BENIGN
+2017-07-06 13:01:00,10.0.0.15,10.0.0.16,443,2000,Infiltration

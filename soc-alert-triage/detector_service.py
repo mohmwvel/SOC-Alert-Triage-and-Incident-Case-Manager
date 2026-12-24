@@ -48,7 +48,7 @@ EXPECTED_HASHES = {
     "best_feature_classifier.joblib": EXPECTED_BASELINE_SHA256,
     "cic_feature_classifier.joblib": "8d3ae632442e0fa42431e31265d7de584161c8ae87bfb55dcd7b627b540c7e00",
     "isoforest_76_model.joblib": "51b37a9fc1825cecde00691b49c570aefd49cc51a335d3d1bba462ef40d9e53a",
-    "isoforest_76_features.json": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+    "isoforest_76_features.json": "8c82af3ff643a41a721fe2a614a7b94882a39a3e6831bcff1d0946ef09a5badc",
     "layer1_anomaly_model.joblib": "8d5cfa512b6fc311376b99392887870f7e7d4f6fbb3558728b4c7511c79f1a4f",
     "raw78_binary_model.joblib": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
     "cic_ddos2019_hgb_binary.joblib": EXPECTED_DDOS_MODEL_SHA256,
