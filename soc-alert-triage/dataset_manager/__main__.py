@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from dataset_manager.storage import default_store_dir
@@ -18,6 +19,9 @@ def build_parser() -> argparse.ArgumentParser:
     discover.add_argument("--search-dir", action="append", default=None)
     download = subparsers.add_parser("download")
     download.add_argument("--source", required=True)
+    import_archive = subparsers.add_parser("import-archive")
+    import_archive.add_argument("--source", required=True)
+    import_archive.add_argument("--archive", required=True, type=Path)
     validate = subparsers.add_parser("validate")
     validate.add_argument("--dataset", required=True)
     validate.add_argument("--sample-rows", type=int, default=10000)
@@ -29,6 +33,9 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--per-class-limit", type=int, default=2000)
     evaluate = subparsers.add_parser("evaluate")
     evaluate.add_argument("--experiment", required=True)
+    external_evaluate = subparsers.add_parser("evaluate-frozen-external")
+    external_evaluate.add_argument("--dataset", required=True)
+    external_evaluate.add_argument("--chunk-size", type=int, default=25_000)
     subparsers.add_parser("status")
     request = subparsers.add_parser("request-approval")
     request.add_argument("--experiment", required=True)
@@ -55,6 +62,26 @@ def main(argv: list[str] | None = None) -> int:
         from dataset_manager.download import download_source
 
         print(json.dumps(download_source(store, args.source), indent=2))
+    elif args.command == "import-archive":
+        from dataset_manager.download import import_local_archive
+
+        def show_progress(name: str, processed: int, total: int) -> None:
+            print(
+                f"\rExtracting {name}: {processed / 1_000_000_000:.2f} / "
+                f"{total / 1_000_000_000:.2f} GB",
+                end="",
+                file=sys.stderr,
+                flush=True,
+            )
+
+        result = import_local_archive(
+            store,
+            args.source,
+            args.archive,
+            progress=show_progress,
+        )
+        print(file=sys.stderr)
+        print(json.dumps(result, indent=2))
     elif args.command == "validate":
         from dataset_manager.validate import validate_dataset
 
@@ -80,6 +107,28 @@ def main(argv: list[str] | None = None) -> int:
         from dataset_manager.evaluate import evaluate_experiment
 
         print(json.dumps(evaluate_experiment(store, args.experiment), indent=2))
+    elif args.command == "evaluate-frozen-external":
+        from dataset_manager.external_evaluation import evaluate_frozen_baseline
+
+        next_report_at = [1_000_000]
+
+        def show_external_progress(name: str, processed: int, total: int) -> None:
+            if processed >= next_report_at[0] or processed == total:
+                print(
+                    f"Scored {processed:,} / {total:,} rows (current file: {name})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                while next_report_at[0] <= processed:
+                    next_report_at[0] += 1_000_000
+
+        result = evaluate_frozen_baseline(
+            store,
+            args.dataset,
+            chunk_size=args.chunk_size,
+            progress=show_external_progress,
+        )
+        print(json.dumps(result, indent=2))
     elif args.command == "status":
         from dataset_manager.status import read_status
 

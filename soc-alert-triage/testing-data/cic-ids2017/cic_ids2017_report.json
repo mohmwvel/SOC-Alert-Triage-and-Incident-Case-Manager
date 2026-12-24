@@ -1,0 +1,325 @@
+{
+  "dataset": "CIC-IDS2017",
+  "source": "https://www.unb.ca/cic/datasets/ids-2017.html",
+  "archive": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\MachineLearningCSV.zip",
+  "detector": "Feature-based ExtraTrees classifier; Label used only for training and evaluation",
+  "model": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\cic_feature_classifier.joblib",
+  "feature_count": 78,
+  "label_not_used_at_inference": true,
+  "evaluation_method": "Strict file-day split: train on Monday-Wednesday; test on Thursday-Friday",
+  "train_capture_files": [
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "test_capture_files": [
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+  ],
+  "training_duplicate_records_removed": 141191,
+  "test_duplicates_removed_against_training": 59225,
+  "test_duplicates_removed_within_test": 107965,
+  "total_records": 995023,
+  "benign_records": 772056,
+  "malicious_records": 222967,
+  "alerts_generated": 61576,
+  "alerts_by_category": {
+    "DDoS": 0,
+    "DoS": 51873,
+    "Brute Force": 9701,
+    "Port Scan": 0,
+    "Bot": 0,
+    "Web Attack": 0,
+    "Infiltration": 0,
+    "Heartbleed": 2
+  },
+  "confusion_matrix": {
+    "true_positives": 54215,
+    "false_positives": 7361,
+    "false_negatives": 168752,
+    "true_negatives": 764695
+  },
+  "detection_rate": 0.24315257414774383,
+  "false_positive_rate": 0.009534282487280716,
+  "per_category": {
+    "DDoS": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 128016,
+      "true_negatives": 867007,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "DoS": {
+      "alerts_generated": 51873,
+      "true_positives": 0,
+      "false_positives": 51873,
+      "false_negatives": 0,
+      "true_negatives": 943150,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.052132463269693265
+    },
+    "Brute Force": {
+      "alerts_generated": 9701,
+      "true_positives": 0,
+      "false_positives": 9701,
+      "false_negatives": 0,
+      "true_negatives": 985322,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.009749523377851567
+    },
+    "Port Scan": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 90819,
+      "true_negatives": 904204,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "Bot": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 1953,
+      "true_negatives": 993070,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "Web Attack": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 2143,
+      "true_negatives": 992880,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "Infiltration": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 36,
+      "true_negatives": 994987,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "Heartbleed": {
+      "alerts_generated": 2,
+      "true_positives": 0,
+      "false_positives": 2,
+      "false_negatives": 0,
+      "true_negatives": 995021,
+      "detection_rate": 0.0,
+      "false_positive_rate": 2.010003788857142e-06
+    },
+    "Unsupported": {
+      "alerts_generated": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 168752,
+      "true_negatives": 0,
+      "detection_rate": 0.0,
+      "false_positive_rate": 0.0
+    }
+  },
+  "multiclass_labels": [
+    "BENIGN",
+    "Bot",
+    "Brute Force",
+    "DDoS",
+    "DoS",
+    "Heartbleed",
+    "Infiltration",
+    "Port Scan",
+    "Web Attack"
+  ],
+  "multiclass_confusion_matrix": [
+    [
+      764695,
+      0,
+      7041,
+      0,
+      318,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      1953,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      76572,
+      0,
+      0,
+      0,
+      51444,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      36,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      88214,
+      0,
+      2539,
+      0,
+      66,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1977,
+      0,
+      121,
+      0,
+      45,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "per_attack_metrics": {
+    "DDoS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 128016
+    },
+    "DoS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "Brute Force": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "Port Scan": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 90819
+    },
+    "Bot": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1953
+    },
+    "Web Attack": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2143
+    },
+    "Infiltration": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 36
+    },
+    "Heartbleed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "binary_soc_metrics": {
+    "true_positives": 54215,
+    "false_positives": 7361,
+    "false_negatives": 168752,
+    "true_negatives": 764695,
+    "precision": 0.8804566714304274,
+    "recall": 0.24315257414774383,
+    "f1": 0.3810671849245984,
+    "false_positive_rate": 0.009534282487280716
+  },
+  "old_evaluation_comparison": {
+    "old_detector": "Feature-based ExtraTrees classifier; Label used only for training and evaluation",
+    "old_total_records": 2830743,
+    "old_detection_rate": 0.9747510069111945,
+    "old_false_positive_rate": 0.05917257380569329,
+    "old_true_positives": 543566,
+    "old_false_positives": 134505,
+    "old_false_negatives": 14080,
+    "old_true_negatives": 2138592,
+    "new_detection_rate": 0.24315257414774383,
+    "new_false_positive_rate": 0.009534282487280716
+  },
+  "adapted_alert_records": 61576,
+  "source_files": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv",
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ]
+}

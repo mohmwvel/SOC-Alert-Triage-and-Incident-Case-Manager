@@ -41,8 +41,44 @@ from triage import (
     evaluation_report_pdf,
 )
 
+from detector_service import (
+    DEFAULT_DETECTOR_ID,
+    EXPERIMENTAL_DUAL_LAYER_ID,
+    EXPERIMENTAL_ISOFOREST_ID,
+    EXPERIMENTAL_CIC_DDOS2019_ID,
+    DDOS2019_DATASET_ID,
+    DDOS_EXTRACTED_DIR,
+    LEGACY_PRECOMPUTED_ID,
+    attach_provenance,
+    get_detector_spec,
+    list_ddos2019_source_files,
+    verify_ddos2019_source_file,
+)
+from soc_health import (
+    readiness_checklist,
+    sanitize_dataframe_for_csv,
+    verify_model_integrity,
+)
+from siem_adapter import get_siem_adapter
+
 st.set_page_config(page_title="SOC Alert Triage", layout="wide")
 st.title("SOC Alert Triage and Incident Case Manager")
+
+# Optional environment-gated login (disabled by default for local university demo)
+import os as _os
+_required_password = _os.environ.get("SOC_AUTH_PASSWORD", "")
+if _required_password and not st.session_state.get("soc_authenticated", False):
+    with st.form("soc_login"):
+        st.subheader("Analyst Sign-In")
+        _pw = st.text_input("Access password", type="password")
+        if st.form_submit_button("Sign in"):
+            import hmac as _hmac
+            if _hmac.compare_digest(_pw, _required_password):
+                st.session_state["soc_authenticated"] = True
+                st.rerun()
+            else:
+                st.error("Invalid password.")
+    st.stop()
 
 PROJECT_DIR = Path(__file__).resolve().parent
 SOURCE_DIR = PROJECT_DIR.parent / "MachineLearningCVE"
@@ -94,8 +130,8 @@ def load_all_cic_adapted(progress_bar=None, status_text=None):
 
 
 @st.cache_data(show_spinner=False)
-def load_shortcut_csv(source_name, model_marker):
-    """Load one local CIC shortcut using the trained flow-feature model."""
+def load_shortcut_csv(source_name, model_marker, detector_id=DEFAULT_DETECTOR_ID, dual_layer_budget="1pct"):
+    """Load one local CIC shortcut using the centralized detector registry."""
     if source_name == "DDoS":
         path = SOURCE_DIR / "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
     elif source_name == "Port Scan":
@@ -106,10 +142,30 @@ def load_shortcut_csv(source_name, model_marker):
         raise ValueError("Unknown CIC shortcut")
     if not path.exists():
         raise ValueError(f"CIC shortcut file was not found: {path}")
-    return load_alerts(path)
+    return load_alerts(path, detector_id=detector_id, dual_layer_budget=dual_layer_budget)
 
 
-def cic_model_marker():
+@st.cache_data(show_spinner=False)
+def load_registered_ddos2019_csv(relative_name, model_version, file_size, file_mtime_ns):
+    """Verify one registered source CSV, then cache its SOC alerts for reruns."""
+    path = verify_ddos2019_source_file(relative_name)
+    return load_alerts(
+        path,
+        detector_id=EXPERIMENTAL_CIC_DDOS2019_ID,
+        dataset_id=DDOS2019_DATASET_ID,
+    )
+
+
+def registered_ddos2019_file_marker(relative_name):
+    path = DDOS_EXTRACTED_DIR.joinpath(*str(relative_name).split("/"))
+    try:
+        stat = path.stat()
+    except OSError:
+        return -1, -1
+    return stat.st_size, stat.st_mtime_ns
+
+
+def cic_model_marker(detector_id=DEFAULT_DETECTOR_ID):
     active_model = (
         BEST_CIC_MODEL_PATH
         if BEST_CIC_MODEL_PATH.exists()
@@ -122,26 +178,88 @@ def cic_model_marker():
         if BEST_CIC_THRESHOLDS_PATH.exists()
         else ""
     )
-    return f"{active_model.stat().st_mtime_ns}-{active_model.stat().st_size}{threshold_marker}"
+    candidate_marker = ""
+    if detector_id == EXPERIMENTAL_ISOFOREST_ID:
+        candidate_dir = (
+            PROJECT_DIR / "testing-data" / "cic-ids2017" / "controlled_experiment_v1"
+            / "p1_ablations"
+        )
+        for candidate in (
+            candidate_dir / "isoforest_76_benign_only" / "model.joblib",
+            candidate_dir / "isoforest_76_benign_only" / "feature_columns.json",
+            candidate_dir / "locked_config.json",
+        ):
+            if candidate.exists():
+                candidate_marker += f"-{candidate.stat().st_mtime_ns}-{candidate.stat().st_size}"
+    return (
+        f"{active_model.stat().st_mtime_ns}-{active_model.stat().st_size}"
+        f"{threshold_marker}{candidate_marker}"
+    )
 
 
-st.sidebar.markdown("### CIC-IDS2017 quick shortcuts")
+st.sidebar.markdown("### Benchmark dataset")
 data_mode = st.sidebar.radio(
     "Data mode",
     ["Benchmark testing", "Production guardrail"],
-    help="Production mode accepts only existing SOC alert-schema CSV files and rejects CIC Label-column files.",
+    help="Production mode accepts existing SOC alert-schema CSV files and rejects raw benchmark flow CSVs.",
 )
 
-cic_choice = st.sidebar.selectbox(
-    "Choose a dataset",
-    ["Synthetic", "CIC DDoS", "CIC Port Scan", "All CIC-IDS2017 files"],
+benchmark_profile = st.sidebar.radio(
+    "Benchmark dataset profile",
+    ["CIC-IDS2017", "CIC-DDoS2019 (Development Model)"],
     disabled=data_mode == "Production guardrail",
+    help=(
+        "The selected profile routes raw benchmark CSVs to its own detector. "
+        "SOC alert-schema CSVs remain available in either profile."
+    ),
 )
-load_shortcut = st.sidebar.button(
-    "Load selected dataset",
-    type="primary",
-    disabled=data_mode == "Production guardrail",
+selected_dataset_id = (
+    DDOS2019_DATASET_ID
+    if data_mode != "Production guardrail"
+    and benchmark_profile == "CIC-DDoS2019 (Development Model)"
+    else "cic-ids2017"
 )
+
+ddos_input_mode = None
+ddos_file_choice = None
+ddos_files = []
+load_ddos_local = False
+if selected_dataset_id == DDOS2019_DATASET_ID:
+    st.sidebar.info(
+        "Predictions are binary BENIGN/MALICIOUS and do not classify attack families."
+    )
+    ddos_input_mode = st.sidebar.radio(
+        "CIC-DDoS2019 input",
+        ["Registered extracted CSV", "Upload a CSV"],
+    )
+    if ddos_input_mode == "Registered extracted CSV":
+        try:
+            ddos_files = list_ddos2019_source_files()
+        except ValueError as err:
+            st.sidebar.error(f"Cannot list registered CIC-DDoS2019 files: {err}")
+        ddos_file_choice = st.sidebar.selectbox(
+            "Registered CIC-DDoS2019 CSV",
+            ddos_files,
+            disabled=not ddos_files,
+        )
+        load_ddos_local = st.sidebar.button(
+            "Verify and load selected CSV",
+            type="primary",
+            disabled=not ddos_files,
+        )
+    cic_choice = "Synthetic"
+    load_shortcut = False
+else:
+    cic_choice = st.sidebar.selectbox(
+        "Choose a CIC-IDS2017 dataset",
+        ["Synthetic", "CIC DDoS", "CIC Port Scan", "All CIC-IDS2017 files"],
+        disabled=data_mode == "Production guardrail",
+    )
+    load_shortcut = st.sidebar.button(
+        "Load selected dataset",
+        type="primary",
+        disabled=data_mode == "Production guardrail",
+    )
 
 if data_mode == "Production guardrail":
     st.sidebar.warning(
@@ -156,6 +274,55 @@ if MANIFEST_CIC_PATH.exists():
         st.sidebar.caption("Duplicate imports are prevented")
 else:
     st.sidebar.info("CIC testing data not imported")
+
+active_live_model = BEST_CIC_MODEL_PATH if BEST_CIC_MODEL_PATH.exists() else CIC_MODEL_PATH
+if selected_dataset_id == DDOS2019_DATASET_ID:
+    selected_detector_id = EXPERIMENTAL_CIC_DDOS2019_ID
+    st.sidebar.caption(
+        "CIC-DDoS2019 always uses its separate experimental binary model. "
+        "The CIC-IDS2017 production baseline is unchanged."
+    )
+elif data_mode == "Production guardrail":
+    selected_detector_id = DEFAULT_DETECTOR_ID
+    st.sidebar.caption("Experimental CIC detectors are available only in benchmark testing mode.")
+else:
+    detector_choices = {
+        "ExtraTrees-80 baseline (default)": DEFAULT_DETECTOR_ID,
+        "IsolationForest-76 benign-only (experimental)": EXPERIMENTAL_ISOFOREST_ID,
+        "Dual-Layer IsolationForest + ExtraTrees (experimental)": EXPERIMENTAL_DUAL_LAYER_ID,
+    }
+    selected_detector_id = detector_choices[st.sidebar.selectbox(
+        "CIC detector",
+        list(detector_choices),
+        index=0,
+        help="Used for raw CIC uploads and DDoS/Port Scan shortcuts; All CIC uses prepared legacy alerts.",
+    )]
+selected_detector_spec = get_detector_spec(selected_detector_id)
+dual_layer_budget = "1pct"
+if selected_detector_id == EXPERIMENTAL_DUAL_LAYER_ID:
+    dual_layer_budget = st.sidebar.radio(
+        "Dual-layer FPR budget (Wed-calibrated)",
+        ["1pct", "5pct"],
+        horizontal=True,
+    )
+if selected_detector_spec.mode == "experimental":
+    st.sidebar.warning(
+        "Experimental mode active for CIC benchmark data. The live baseline model remains unchanged."
+    )
+if active_live_model.exists():
+    import hashlib as _hashlib
+
+    _live_sha = _hashlib.sha256(active_live_model.read_bytes()).hexdigest()[:12]
+    if selected_dataset_id == DDOS2019_DATASET_ID:
+        st.sidebar.caption(
+            f"Selected experimental detector: `{selected_detector_spec.display_name}`. "
+            f"Unchanged CIC-IDS2017 baseline: `{active_live_model.name}` (`{_live_sha}…`)."
+        )
+    else:
+        st.sidebar.caption(
+            f"Active detector: `{selected_detector_spec.display_name}` | "
+            f"Live baseline: `{active_live_model.name}` (`{_live_sha}…`)."
+        )
 
 st.sidebar.download_button(
     "Download SOC CSV template",
@@ -177,11 +344,23 @@ with st.sidebar.expander("Reset CIC testing data"):
             st.rerun()
 
 try:
-    uploaded = st.sidebar.file_uploader(
-        "Upload alert CSV",
-        type=["csv"],
-        help="Upload an existing SOC alert CSV or a raw CIC-IDS2017 CSV. Raw CIC labels are converted automatically.",
+    ddos_profile_selected = selected_dataset_id == DDOS2019_DATASET_ID
+    show_uploader = (
+        not ddos_profile_selected or ddos_input_mode == "Upload a CSV"
     )
+    if show_uploader:
+        uploaded = st.sidebar.file_uploader(
+            "Upload CIC-DDoS2019 flow CSV" if ddos_profile_selected else "Upload alert CSV",
+            type=["csv"],
+            help=(
+                "Upload only a CIC-DDoS2019 flow CSV for the selected experimental "
+                "binary model."
+                if ddos_profile_selected
+                else "Upload an existing SOC alert CSV or a CIC-IDS2017 ML CSV."
+            ),
+        )
+    else:
+        uploaded = None
     upload_error = None
     if "active_source" not in st.session_state:
         st.session_state["active_source"] = "Synthetic"
@@ -190,7 +369,10 @@ try:
         try:
             probe = pd.read_csv(uploaded, dtype=str, nrows=5, low_memory=False)
             probe.columns = [str(column).strip() for column in probe.columns]
-            if "Label" not in probe.columns:
+            if (
+                "Label" not in probe.columns
+                and selected_dataset_id != DDOS2019_DATASET_ID
+            ):
                 missing_required = [
                     column for column in REQUIRED_COLUMNS
                     if column not in probe.columns
@@ -199,7 +381,8 @@ try:
                     found = ", ".join(str(column) for column in probe.columns)
                     raise ValueError(
                         "Unsupported CSV: "
-                        f"found [{found}], but expected SOC alert columns or a CIC-IDS2017 Label column."
+                        f"found [{found}], but expected SOC alert columns or a raw "
+                        "benchmark schema for the selected dataset profile."
                     )
             if data_mode == "Production guardrail" and "Label" in probe.columns:
                 raise ValueError(
@@ -207,8 +390,20 @@ try:
                 )
             if hasattr(uploaded, "seek"):
                 uploaded.seek(0)
-            alerts = load_alerts(uploaded)
-            if "Label" in probe.columns:
+            alerts = load_alerts(
+                uploaded,
+                detector_id=selected_detector_id,
+                dual_layer_budget=dual_layer_budget,
+                dataset_id=(
+                    selected_dataset_id
+                    if selected_dataset_id == DDOS2019_DATASET_ID
+                    or "Label" in probe.columns
+                    else None
+                ),
+            )
+            if selected_dataset_id == DDOS2019_DATASET_ID:
+                active_source = "CIC-DDoS2019 uploaded file"
+            elif "Label" in probe.columns:
                 active_source = "CIC-IDS2017 uploaded file"
             else:
                 active_source = "Synthetic"
@@ -217,6 +412,22 @@ try:
             alerts = load_alerts()
             active_source = "Synthetic"
             st.session_state["active_source"] = "Synthetic"
+    elif load_ddos_local:
+        if not ddos_file_choice:
+            raise ValueError("Select a registered CIC-DDoS2019 CSV before loading.")
+        file_size, file_mtime_ns = registered_ddos2019_file_marker(ddos_file_choice)
+        with st.spinner(
+            "Verifying the registered CIC-DDoS2019 CSV and scoring it in chunks..."
+        ):
+            alerts = load_registered_ddos2019_csv(
+                ddos_file_choice,
+                selected_detector_spec.model_version,
+                file_size,
+                file_mtime_ns,
+            )
+        active_source = f"CIC-DDoS2019 registered CSV: {ddos_file_choice}"
+        st.session_state["active_source"] = active_source
+        st.session_state["active_ddos2019_file"] = ddos_file_choice
     elif load_shortcut:
         if data_mode == "Production guardrail":
             raise ValueError(
@@ -239,19 +450,57 @@ try:
                 status.success(f"All {len(alerts):,} CIC test alerts loaded.")
             else:
                 with st.spinner("Scanning CIC-IDS2017 file with the feature model..."):
-                    alerts = load_shortcut_csv(shortcut_name, cic_model_marker())
+                    alerts = load_shortcut_csv(
+                        shortcut_name,
+                        cic_model_marker(selected_detector_id),
+                        detector_id=selected_detector_id,
+                        dual_layer_budget=dual_layer_budget,
+                    )
             active_source = cic_choice
         st.session_state["active_source"] = active_source
     else:
         active_source = st.session_state["active_source"]
-        if active_source == "CIC DDoS":
-            alerts = load_shortcut_csv("DDoS", cic_model_marker())
+        if (
+            selected_dataset_id == DDOS2019_DATASET_ID
+            and ddos_input_mode == "Registered extracted CSV"
+            and active_source.startswith("CIC-DDoS2019 registered CSV:")
+        ):
+            ddos_file = st.session_state.get("active_ddos2019_file", "")
+            if not ddos_file:
+                raise ValueError("The selected CIC-DDoS2019 source file is no longer available.")
+            file_size, file_mtime_ns = registered_ddos2019_file_marker(ddos_file)
+            alerts = load_registered_ddos2019_csv(
+                ddos_file,
+                selected_detector_spec.model_version,
+                file_size,
+                file_mtime_ns,
+            )
+        elif selected_dataset_id == DDOS2019_DATASET_ID:
+            alerts = load_alerts()
+            active_source = "Synthetic"
+            st.session_state["active_source"] = "Synthetic"
+        elif active_source == "CIC DDoS":
+            alerts = load_shortcut_csv(
+                "DDoS",
+                cic_model_marker(selected_detector_id),
+                detector_id=selected_detector_id,
+                dual_layer_budget=dual_layer_budget,
+            )
         elif active_source == "CIC Port Scan":
-            alerts = load_shortcut_csv("Port Scan", cic_model_marker())
+            alerts = load_shortcut_csv(
+                "Port Scan",
+                cic_model_marker(selected_detector_id),
+                detector_id=selected_detector_id,
+                dual_layer_budget=dual_layer_budget,
+            )
         elif active_source == "All CIC-IDS2017 files":
             progress = st.progress(0)
             status = st.empty()
             alerts = load_all_cic_adapted(progress, status)
+        elif active_source.startswith("CIC-DDoS2019"):
+            alerts = load_alerts()
+            active_source = "Synthetic"
+            st.session_state["active_source"] = "Synthetic"
         else:
             alerts = load_alerts()
 except ValueError as err:
@@ -261,20 +510,24 @@ except ValueError as err:
     st.session_state["active_source"] = "Synthetic"
 
 if upload_error:
-    st.sidebar.caption(
-        "Unsupported CSV. Use SOC alert columns or a CIC-IDS2017 file with a Label column."
-    )
+    st.sidebar.error(upload_error)
 
 if data_mode == "Production guardrail":
     st.caption(
         "Production guardrail active. Upload only an existing SOC alert-schema CSV."
     )
+elif active_source == "CIC-DDoS2019 uploaded file":
+    st.warning(
+        "Experimental CIC-DDoS2019 binary detections. The model's validation "
+        "reused a previously evaluated test-only partition and is not independent "
+        "generalization evidence. This output does not classify attack families."
+    )
 elif active_source == "Synthetic":
     st.caption("Synthetic data only. An alert is a sign to check, not proof of an attack.")
 else:
     st.caption(
-        f"CIC-IDS2017 testing data: {active_source}. "
-        "This is benchmark data, not live production traffic."
+        f"Benchmark testing data: {active_source}. "
+        "This is not live production traffic."
     )
 
 if "destination_port" not in alerts.columns:
@@ -287,8 +540,31 @@ if "mitre_technique_id" not in alerts.columns:
     alerts["mitre_technique_id"] = "N/A"
 if "mitre_technique_name" not in alerts.columns:
     alerts["mitre_technique_name"] = "Unmapped"
+if active_source == "All CIC-IDS2017 files":
+    _legacy_spec = get_detector_spec(LEGACY_PRECOMPUTED_ID)
+    alerts = attach_provenance(
+        alerts,
+        detector_id=_legacy_spec.detector_id,
+        model_version=_legacy_spec.model_version,
+        threshold_value="precomputed",
+        reason_value="Pre-generated offline CIC alerts (legacy Mon–Wed model)",
+    )
+elif active_source == "Synthetic":
+    alerts = attach_provenance(
+        alerts,
+        detector_id="synthetic_csv_input",
+        model_version="n/a",
+        threshold_value="n/a",
+        reason_value="Synthetic alert CSV record",
+    )
+else:
+    alerts = attach_provenance(
+        alerts,
+        detector_id=selected_detector_spec.detector_id,
+        model_version=selected_detector_spec.model_version,
+    )
 if active_source != "Synthetic" and "source" in alerts.columns:
-    cic_mask = alerts["source"].eq("CIC-IDS2017")
+    cic_mask = alerts["source"].isin(("CIC-IDS2017", "CIC-DDoS2019"))
     mapped = alerts.loc[cic_mask, "event_type"].map(mitre_mapping)
     alerts.loc[cic_mask, "mitre_technique_id"] = mapped.map(lambda item: item[0])
     alerts.loc[cic_mask, "mitre_technique_name"] = mapped.map(lambda item: item[1])
@@ -310,10 +586,10 @@ if active_source != "Synthetic" and "source" in alerts.columns:
     )
 if "event_type" in alerts.columns and "severity_hint" in alerts.columns:
     alerts.loc[
-        alerts["source"].eq("CIC-IDS2017"),
+        alerts["source"].isin(("CIC-IDS2017", "CIC-DDoS2019")),
         "severity_hint",
     ] = alerts.loc[
-        alerts["source"].eq("CIC-IDS2017"),
+        alerts["source"].isin(("CIC-IDS2017", "CIC-DDoS2019")),
         "event_type",
     ].map({
         "DDoS": "high",
@@ -428,6 +704,29 @@ with tab_dashboard:
             file_name="cic_ids2017_evaluation_report.pdf",
             mime="application/pdf",
         )
+
+    with st.expander("Model integrity & production readiness"):
+        _integrity = verify_model_integrity()
+        _readiness = readiness_checklist(_integrity)
+        if _integrity["ok"]:
+            st.success(_integrity["message"])
+        else:
+            st.warning(_integrity["message"])
+        st.caption(
+            f"Scope: {_readiness['environment_scope']}. "
+            f"production_ready={_readiness['production_ready']}"
+        )
+        st.dataframe(
+            pd.DataFrame(_readiness["controls"]),
+            hide_index=True,
+            width="stretch",
+        )
+        st.markdown("**SIEM ingestion adapters**")
+        _siem_rows = [
+            get_siem_adapter("generic_csv_siem").health_check(),
+            get_siem_adapter("fortisiem").health_check(),
+        ]
+        st.dataframe(pd.DataFrame(_siem_rows), hide_index=True, width="stretch")
 
     chart_col, alert_col = st.columns(2)
     with chart_col:
@@ -550,6 +849,15 @@ with tab_review:
             f"- {row.get('mitre_technique_name', 'Unmapped')}"
         )
         st.write(f"**What was seen:** {row['description']}")
+        st.caption(
+            f"**Provenance:** detector=`{row.get('detector', 'N/A')}` | "
+            f"model=`{row.get('model_version', 'N/A')}` | "
+            f"score=`{row.get('detection_score', 'N/A')}` | "
+            f"threshold=`{row.get('detection_threshold', 'N/A')}` | "
+            f"timestamp=`{row.get('detection_timestamp', 'N/A')}`"
+        )
+        if row.get("detection_reason"):
+            st.caption(f"**Reason:** {row.get('detection_reason')}")
         if row.get("feature_explanation"):
             st.info("**Feature explanation:** " + str(row["feature_explanation"]))
         if row["problem"]:
@@ -600,7 +908,7 @@ with tab_review:
         if not full_audit.empty:
             st.download_button(
                 "Download full analyst audit CSV",
-                data=full_audit.to_csv(index=False),
+                data=sanitize_dataframe_for_csv(full_audit).to_csv(index=False),
                 file_name="soc_analyst_audit.csv",
                 mime="text/csv",
             )

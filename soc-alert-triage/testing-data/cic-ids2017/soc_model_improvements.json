@@ -1,0 +1,135 @@
+{
+  "method": "Train Monday-Tuesday; validate Wednesday; test Thursday-Friday",
+  "test_used_for_tuning": false,
+  "baseline": {
+    "model": "ExtraTrees-80",
+    "scope": "original multiclass comparison",
+    "precision": 0.9773440915775666,
+    "recall": 0.11028089358514938,
+    "f1": 0.19819768988336572,
+    "false_positive_rate": 0.000738288414311915,
+    "true_positives": 24589,
+    "false_positives": 570,
+    "false_negatives": 198378,
+    "true_negatives": 771486
+  },
+  "binary_detector": {
+    "threshold": {
+      "threshold": 0.05,
+      "precision": 0.7198806415516599,
+      "recall": 0.03216666666666667,
+      "f1": 0.06158165951404733,
+      "false_positive_rate": 0.012516666666666667
+    },
+    "binary_metrics": {
+      "true_positives": 91383,
+      "false_positives": 69720,
+      "false_negatives": 131584,
+      "true_negatives": 702336,
+      "precision": 0.5672333848531684,
+      "recall": 0.40984988810003276,
+      "f1": 0.4758663785247481,
+      "false_positive_rate": 0.09030433025583637
+    },
+    "binary_confusion_matrix": [
+      [
+        702336,
+        69720
+      ],
+      [
+        131584,
+        91383
+      ]
+    ],
+    "binary_labels": [
+      "BENIGN",
+      "MALICIOUS"
+    ]
+  },
+  "feature_engineering": {
+    "ratios": [
+      "Fwd_Back_Packet_Ratio",
+      "Fwd_Back_Byte_Ratio",
+      "Fwd_Back_Packet_Mean_Ratio",
+      "IAT_Duration_Ratio",
+      "Active_Idle_Ratio"
+    ],
+    "log_transforms": [
+      "Log_Flow_Duration",
+      "Log_Flow_Bytes_Per_Second",
+      "Log_Flow_Packets_Per_Second"
+    ],
+    "derived_flags": [
+      "TCP_Control_Flag_Sum"
+    ],
+    "port_fields": [
+      "Destination_Port_Well_Known",
+      "Destination_Port_Registered"
+    ],
+    "feature_count": 89
+  },
+  "duplicate_audit": {
+    "training": 51053,
+    "validation": 81909,
+    "test_against_training_or_validation": 59225,
+    "test_within_test": 107965
+  },
+  "training_records": 69152,
+  "validation_records": 120000,
+  "test_records": 995023,
+  "weak_class_analysis": {
+    "DDoS": {
+      "support": 128016,
+      "caught_as_malicious": 1,
+      "missed_as_benign": 128015,
+      "binary_recall": 7.811523559555055e-06
+    },
+    "DoS": {
+      "support": 0,
+      "caught_as_malicious": 0,
+      "missed_as_benign": 0,
+      "binary_recall": 0.0
+    },
+    "Brute Force": {
+      "support": 0,
+      "caught_as_malicious": 0,
+      "missed_as_benign": 0,
+      "binary_recall": 0.0
+    },
+    "Port Scan": {
+      "support": 90819,
+      "caught_as_malicious": 90381,
+      "missed_as_benign": 438,
+      "binary_recall": 0.99517722062564
+    },
+    "Bot": {
+      "support": 1953,
+      "caught_as_malicious": 2,
+      "missed_as_benign": 1951,
+      "binary_recall": 0.0010240655401945725
+    },
+    "Web Attack": {
+      "support": 2143,
+      "caught_as_malicious": 998,
+      "missed_as_benign": 1145,
+      "binary_recall": 0.4657022865142324
+    },
+    "Infiltration": {
+      "support": 36,
+      "caught_as_malicious": 1,
+      "missed_as_benign": 35,
+      "binary_recall": 0.027777777777777776
+    },
+    "Heartbleed": {
+      "support": 0,
+      "caught_as_malicious": 0,
+      "missed_as_benign": 0,
+      "binary_recall": 0.0
+    }
+  },
+  "stacking_experiment": {
+    "status": "not_run",
+    "reason": "Run only if the binary validation F1 exceeds the baseline and a Wednesday improvement is demonstrated."
+  },
+  "failed_experiments": []
+}

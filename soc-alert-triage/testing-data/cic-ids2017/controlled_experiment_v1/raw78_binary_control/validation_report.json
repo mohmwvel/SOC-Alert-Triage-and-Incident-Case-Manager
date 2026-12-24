@@ -1,0 +1,345 @@
+{
+  "experiment_id": "raw78_binary_control",
+  "created_at": "2026-12-23T18:59:39+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "status": "validation_complete_test_unread",
+  "test_evaluated": false,
+  "live_model_modified": false,
+  "baseline_model_sha256_verified": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "model": {
+    "algorithm": "ExtraTrees-80-binary-raw78",
+    "n_estimators": 80,
+    "max_depth": 28,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "max_features": "sqrt",
+    "random_state": 42,
+    "feature_count": 78,
+    "feature_columns_sha256": "e5cf1de91256e65c192e5b689d899cff783b64fa82d69c048bf6922ea2303ea2",
+    "model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+    "classes": [
+      "BENIGN",
+      "MALICIOUS"
+    ]
+  },
+  "data_audit": {
+    "train_files": [
+      {
+        "file": "Monday-WorkingHours.pcap_ISCX.csv",
+        "raw_rows": 529918,
+        "empty_labels": 0,
+        "raw_label_counts": {
+          "BENIGN": 529918
+        },
+        "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34"
+      },
+      {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "raw_rows": 445909,
+        "empty_labels": 0,
+        "raw_label_counts": {
+          "BENIGN": 432074,
+          "FTP-Patator": 7938,
+          "SSH-Patator": 5897
+        },
+        "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851"
+      }
+    ],
+    "validation_files": [
+      {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "raw_rows": 692703,
+        "empty_labels": 0,
+        "raw_label_counts": {
+          "BENIGN": 440031,
+          "DoS Hulk": 231073,
+          "DoS slowloris": 5796,
+          "DoS Slowhttptest": 5499,
+          "DoS GoldenEye": 10293,
+          "Heartbleed": 11
+        },
+        "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a"
+      }
+    ],
+    "protected_test_files_read": false,
+    "sampling": {
+      "benign_per_day_target": 30000,
+      "benign_sampled_by_day": {
+        "Monday-WorkingHours.pcap_ISCX.csv": 30000,
+        "Tuesday-WorkingHours.pcap_ISCX.csv": 30000
+      },
+      "benign_sampled_total": 60000,
+      "attack_sampled_total": 9152,
+      "random_state": 42,
+      "validation_balanced": false
+    },
+    "deduplication": {
+      "hash_method": "SHA-256 of canonical float64 78-feature row bytes (inf->nan, -0.0->0.0)",
+      "train_full_unique_feature_sigs": 924774,
+      "train_within_split_duplicate_rows_skipped": 51053,
+      "validation_unique_feature_sigs_before_overlap_removal": 610698,
+      "validation_within_split_duplicate_rows_skipped": 80914,
+      "validation_removed_train_overlap_unique_sigs": 8249,
+      "cross_split_exact_feature_sig_overlaps": 8256,
+      "cross_split_exact_labeled_sig_overlaps": 8229,
+      "final_train_validation_overlap": 0
+    },
+    "conflicting_label_collisions": {
+      "within_train_unique_sigs": 0,
+      "within_validation_unique_sigs": 48,
+      "within_validation_rows_removed": 1091,
+      "cross_train_validation_unique_sigs": 34
+    },
+    "train_sampled_counts": {
+      "total": 69152,
+      "binary": {
+        "BENIGN": 60000,
+        "MALICIOUS": 9152
+      },
+      "raw_labels": {
+        "BENIGN": 60000,
+        "FTP-Patator": 5933,
+        "SSH-Patator": 3219
+      }
+    },
+    "validation_natural_counts_before_overlap_removal": {
+      "total": 610698,
+      "raw_labels": {
+        "BENIGN": 416987,
+        "DoS slowloris": 5384,
+        "DoS Slowhttptest": 5228,
+        "DoS Hulk": 172802,
+        "DoS GoldenEye": 10286,
+        "Heartbleed": 11
+      }
+    },
+    "validation_natural_counts_after_overlap_removal": {
+      "total": 602449,
+      "binary": {
+        "BENIGN": 408765,
+        "MALICIOUS": 193684
+      },
+      "malicious_rate": 0.3214944335537116,
+      "raw_labels": {
+        "BENIGN": 408765,
+        "DoS slowloris": 5384,
+        "DoS Slowhttptest": 5228,
+        "DoS Hulk": 172775,
+        "DoS GoldenEye": 10286,
+        "Heartbleed": 11
+      }
+    }
+  },
+  "validation_metrics": {
+    "split": "Wednesday-workingHours.pcap_ISCX.csv (natural, overlap-free)",
+    "roc_auc": 0.5624151809769816,
+    "pr_auc": 0.36901245126558835,
+    "default_threshold_0_50": {
+      "threshold": 0.5,
+      "precision": 0.7005649717514124,
+      "recall": 0.000640218087193573,
+      "f1": 0.0012792671037495937,
+      "false_positive_rate": 0.00012965885043973922,
+      "true_positives": 124,
+      "false_positives": 53,
+      "false_negatives": 193560,
+      "true_negatives": 408712
+    },
+    "primary_fpr_le_1pct": {
+      "threshold": 0.2,
+      "max_fpr_budget": 0.01,
+      "constraint_satisfied": true,
+      "precision": 0.22939612609191037,
+      "recall": 0.0062369633010470665,
+      "f1": 0.012143754712239257,
+      "false_positive_rate": 0.009927464435555882,
+      "true_positives": 1208,
+      "false_positives": 4058,
+      "false_negatives": 192476,
+      "true_negatives": 404707
+    },
+    "primary_confusion_matrix": [
+      [
+        404707,
+        4058
+      ],
+      [
+        192476,
+        1208
+      ]
+    ],
+    "primary_per_raw_label": {
+      "BENIGN": {
+        "support": 408765,
+        "flagged_malicious": 4058,
+        "flag_rate": 0.009927464435555882
+      },
+      "DoS GoldenEye": {
+        "support": 10286,
+        "flagged_malicious": 73,
+        "flag_rate": 0.007097025082636594
+      },
+      "DoS Hulk": {
+        "support": 172775,
+        "flagged_malicious": 700,
+        "flag_rate": 0.004051512082187817
+      },
+      "DoS Slowhttptest": {
+        "support": 5228,
+        "flagged_malicious": 284,
+        "flag_rate": 0.05432287681713849
+      },
+      "DoS slowloris": {
+        "support": 5384,
+        "flagged_malicious": 151,
+        "flag_rate": 0.028046062407132245
+      },
+      "Heartbleed": {
+        "support": 11,
+        "flagged_malicious": 0,
+        "flag_rate": 0.0
+      }
+    },
+    "secondary_fpr_le_5pct": {
+      "threshold": 0.06,
+      "max_fpr_budget": 0.05,
+      "constraint_satisfied": true,
+      "precision": 0.1137098889568943,
+      "recall": 0.013429090683794222,
+      "f1": 0.02402127836422575,
+      "false_positive_rate": 0.04959573348990251,
+      "true_positives": 2601,
+      "false_positives": 20273,
+      "false_negatives": 191083,
+      "true_negatives": 388492
+    },
+    "secondary_confusion_matrix": [
+      [
+        388492,
+        20273
+      ],
+      [
+        191083,
+        2601
+      ]
+    ],
+    "secondary_per_raw_label": {
+      "BENIGN": {
+        "support": 408765,
+        "flagged_malicious": 20273,
+        "flag_rate": 0.04959573348990251
+      },
+      "DoS GoldenEye": {
+        "support": 10286,
+        "flagged_malicious": 81,
+        "flag_rate": 0.00787478125607622
+      },
+      "DoS Hulk": {
+        "support": 172775,
+        "flagged_malicious": 1801,
+        "flag_rate": 0.01042396180002894
+      },
+      "DoS Slowhttptest": {
+        "support": 5228,
+        "flagged_malicious": 362,
+        "flag_rate": 0.0692425401683244
+      },
+      "DoS slowloris": {
+        "support": 5384,
+        "flagged_malicious": 357,
+        "flag_rate": 0.0663075780089153
+      },
+      "Heartbleed": {
+        "support": 11,
+        "flagged_malicious": 0,
+        "flag_rate": 0.0
+      }
+    }
+  },
+  "top_15_feature_importances": [
+    {
+      "feature": "PSH Flag Count",
+      "importance": 0.150955260362428
+    },
+    {
+      "feature": "Init_Win_bytes_forward",
+      "importance": 0.07887096381043393
+    },
+    {
+      "feature": "Fwd PSH Flags",
+      "importance": 0.06418773629442479
+    },
+    {
+      "feature": "Destination Port",
+      "importance": 0.0533505727855594
+    },
+    {
+      "feature": "SYN Flag Count",
+      "importance": 0.04832234680739885
+    },
+    {
+      "feature": "Bwd IAT Total",
+      "importance": 0.03800766380258096
+    },
+    {
+      "feature": "Flow Duration",
+      "importance": 0.03282474429915175
+    },
+    {
+      "feature": "Fwd IAT Total",
+      "importance": 0.03003733620080168
+    },
+    {
+      "feature": "min_seg_size_forward",
+      "importance": 0.02637688982551024
+    },
+    {
+      "feature": "Bwd Packet Length Std",
+      "importance": 0.025618260305061806
+    },
+    {
+      "feature": "ACK Flag Count",
+      "importance": 0.025179785694054248
+    },
+    {
+      "feature": "Fwd IAT Max",
+      "importance": 0.02408215210410056
+    },
+    {
+      "feature": "Bwd Header Length",
+      "importance": 0.02281318256180711
+    },
+    {
+      "feature": "Min Packet Length",
+      "importance": 0.021797966187956506
+    },
+    {
+      "feature": "Down/Up Ratio",
+      "importance": 0.02139934108721555
+    }
+  ],
+  "reference_prior_validation_metrics": {
+    "baseline_extratrees80_multiclass_wed": {
+      "source": "model_comparison.json (balanced 10k/10k/11 Wed sample, overlaps not removed)",
+      "precision": 0.8366013071895425,
+      "recall": 0.01278593547098192,
+      "f1": 0.025186934277843367,
+      "false_positive_rate": 0.0025
+    },
+    "binary_extratrees80_89feat_wed": {
+      "source": "soc_model_improvements.json (balanced 60k/60k Wed sample, overlaps not removed)",
+      "threshold": 0.05,
+      "precision": 0.7198806415516599,
+      "recall": 0.03216666666666667,
+      "f1": 0.06158165951404733,
+      "false_positive_rate": 0.012516666666666667
+    }
+  },
+  "limitations": [
+    "Training (Mon-Tue) contains ONLY BENIGN and Brute Force; DoS, DDoS, Port Scan, Bot, Web Attack, Infiltration, and Heartbleed have ZERO training examples.",
+    "Validation (Wed) contains ONLY BENIGN, DoS, and Heartbleed; Brute Force and all Thu-Fri attack families have ZERO validation examples.",
+    "High or low Wednesday recall reflects cross-family transfer from Brute Force to DoS/Heartbleed, not supervised multi-attack detection.",
+    "Destination Port and duplicate column Fwd Header Length.1 remain in the raw 78-feature control set to isolate baseline comparison.",
+    "Thursday-Friday protected test data was NOT opened, read, or evaluated in this experiment."
+  ]
+}

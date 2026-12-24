@@ -1,0 +1,18 @@
+{
+  "train": [
+    "Monday-WorkingHours.pcap_ISCX.csv",
+    "Tuesday-WorkingHours.pcap_ISCX.csv"
+  ],
+  "validation": [
+    "Wednesday-workingHours.pcap_ISCX.csv"
+  ],
+  "test": [
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv"
+  ],
+  "protected_test_excluded_from_training": true,
+  "test_opened_during_training": false
+}

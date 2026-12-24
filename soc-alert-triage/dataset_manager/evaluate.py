@@ -10,6 +10,7 @@ from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 from dataset_manager.catalog import add_event, connect, initialize_store, utc_now
 from dataset_manager.errors import DatasetManagerError
+from dataset_manager.integrity import verify_registered_dataset_integrity
 from dataset_manager.registry import source_by_id
 from dataset_manager.splits import load_policy, load_split
 from dataset_manager.storage import assert_inside_store
@@ -111,8 +112,8 @@ def _insert_metric(connection, experiment_id: str, candidate: str, split_name: s
     )
 
 
-def evaluate_experiment(store_dir: Path, experiment_id: str, per_class_limit: int = 2000) -> dict:
-    """Score a saved model on the held-out test files."""
+def evaluate_experiment(store_dir: Path, experiment_id: str) -> dict:
+    """Score a saved model on the held-out test files exactly once."""
     initialize_store(store_dir)
     connection = connect(store_dir)
     try:
@@ -123,6 +124,12 @@ def evaluate_experiment(store_dir: Path, experiment_id: str, per_class_limit: in
         if experiment is None:
             raise DatasetManagerError(f"Unknown experiment: {experiment_id}")
         artifact_dir = assert_inside_store(Path(experiment["artifact_dir"]), store_dir)
+        report_path = assert_inside_store(artifact_dir / "metrics.json", store_dir)
+        if experiment["status"] == "evaluated" or report_path.exists():
+            raise DatasetManagerError(
+                f"Experiment {experiment_id} has already been evaluated or reserved "
+                "for the held-out test set. Refusing to re-evaluate or overwrite metrics.json."
+            )
         model_path = artifact_dir / "model.joblib"
         feature_path = artifact_dir / "features.json"
         signature_path = artifact_dir / "seen_signatures.txt"
@@ -148,6 +155,7 @@ def evaluate_experiment(store_dir: Path, experiment_id: str, per_class_limit: in
             if file_rows and name in {row["relative_name"] for row in file_rows if row["role"] in {"train", "validation"}}:
                 raise DatasetManagerError(f"Test file {name} is also registered for fitting")
             test_paths.append(by_name[name])
+        verify_registered_dataset_integrity(store_dir, experiment["dataset_id"])
         feature_columns = json.loads(feature_path.read_text(encoding="utf-8"))
         exclude = set()
         if signature_path.exists():
@@ -157,11 +165,26 @@ def evaluate_experiment(store_dir: Path, experiment_id: str, per_class_limit: in
         from joblib import load
 
         model = load(model_path)
+        try:
+            with report_path.open("x", encoding="utf-8") as reservation:
+                json.dump(
+                    {
+                        "status": "evaluation_started",
+                        "experiment_id": experiment_id,
+                        "recorded_at": utc_now(),
+                    },
+                    reservation,
+                )
+        except FileExistsError as err:
+            raise DatasetManagerError(
+                f"Experiment {experiment_id} has already been evaluated or reserved "
+                "for the held-out test set. Refusing to re-evaluate or overwrite metrics.json."
+            ) from err
         features, targets, _, duplicate_count, empty_labels = load_split(
             test_paths,
             feature_columns,
             spec.label_column,
-            2_147_483_647,
+            None,
             exclude,
         )
         if features.empty:
@@ -190,7 +213,6 @@ def evaluate_experiment(store_dir: Path, experiment_id: str, per_class_limit: in
             "per_attack_metrics": per_attack,
             "recorded_at": utc_now(),
         }
-        report_path = assert_inside_store(artifact_dir / "metrics.json", store_dir)
         report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
         connection.execute(
             "UPDATE experiments SET status = ? WHERE experiment_id = ?",

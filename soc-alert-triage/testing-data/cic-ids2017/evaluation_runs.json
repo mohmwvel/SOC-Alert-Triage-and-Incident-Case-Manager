@@ -1,0 +1,25 @@
+[
+  {
+    "run_timestamp": "2026-12-23T05:08:57+00:00",
+    "evaluation_method": "Strict file-day split: train on Monday-Wednesday; test on Thursday-Friday",
+    "model_sha256": "8d3ae632442e0fa42431e31265d7de584161c8ae87bfb55dcd7b627b540c7e00",
+    "total_records": 995023,
+    "adapted_alert_records": 61576,
+    "binary_soc_metrics": {
+      "true_positives": 54215,
+      "false_positives": 7361,
+      "false_negatives": 168752,
+      "true_negatives": 764695,
+      "precision": 0.8804566714304274,
+      "recall": 0.24315257414774383,
+      "f1": 0.3810671849245984,
+      "false_positive_rate": 0.009534282487280716
+    },
+    "duplicate_records_removed": {
+      "training": 141191,
+      "test_against_training": 59225,
+      "test_within_test": 107965
+    },
+    "report_sha256": "b2e2e6f7baf380175aae76ed8df0eab9da13ba199d1758b0ca6194597c8b5ffb"
+  }
+]

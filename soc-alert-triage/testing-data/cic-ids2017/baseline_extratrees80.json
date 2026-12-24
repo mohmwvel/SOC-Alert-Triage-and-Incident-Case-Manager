@@ -1,0 +1,12 @@
+{
+  "model": "ExtraTrees-80",
+  "scope": "original multiclass comparison",
+  "precision": 0.9773440915775666,
+  "recall": 0.11028089358514938,
+  "f1": 0.19819768988336572,
+  "false_positive_rate": 0.000738288414311915,
+  "true_positives": 24589,
+  "false_positives": 570,
+  "false_negatives": 198378,
+  "true_negatives": 771486
+}

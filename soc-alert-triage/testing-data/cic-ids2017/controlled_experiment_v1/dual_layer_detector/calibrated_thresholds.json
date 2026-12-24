@@ -1,0 +1,25 @@
+{
+  "calibration_source": "Wednesday-workingHours.pcap_ISCX.csv (natural, overlap-free, benign-only)",
+  "retrained": false,
+  "thursday_friday_read": false,
+  "budget_1pct": {
+    "layer1_threshold": 0.17132310999738576,
+    "layer2_threshold": 0.2702743631225754,
+    "wednesday_fpr": 0.009778234437879955,
+    "wednesday_precision": 0.7318709331186691,
+    "wednesday_recall": 0.056328865574853886,
+    "wednesday_f1": 0.10460662252925583,
+    "false_positives": 3997,
+    "true_positives": 10910
+  },
+  "budget_5pct": {
+    "layer1_threshold": 0.020302182315193318,
+    "layer2_threshold": 0.09236928767618383,
+    "wednesday_fpr": 0.049994495614839825,
+    "wednesday_precision": 0.8806949536464049,
+    "wednesday_recall": 0.7788769335618843,
+    "wednesday_f1": 0.8266625750734294,
+    "false_positives": 20436,
+    "true_positives": 150856
+  }
+}

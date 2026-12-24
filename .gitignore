@@ -1,21 +1,65 @@
-# Python environments
+# Python environments and generated caches
 .venv/
 venv/
+env/
+ENV/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
 *.py[cod]
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
 
-# Streamlit
-.streamlit/
+# Local Streamlit credentials. Keep non-secret config files trackable.
+.streamlit/secrets.toml
+.streamlit/credentials.toml
 
-# CIC-IDS2017 datasets
-MachineLearningCVE/
-soc-alert-triage/testing-data/
+# Raw benchmark inputs and local dataset stores. Small model bundles and JSON
+# manifests/reports are explicitly versioned; do not blanket-ignore model files.
+/MachineLearningCVE/
+/soc-alert-triage/testing-data/*
+!/soc-alert-triage/testing-data/cic-ids2017/
+/soc-alert-triage/testing-data/cic-ids2017/**
+!/soc-alert-triage/testing-data/cic-ids2017/**/
+!/soc-alert-triage/testing-data/cic-ids2017/**/*.joblib
+!/soc-alert-triage/testing-data/cic-ids2017/**/*.json
 
-# Generated data and artifacts
-soc-alert-triage/dataset_manager_store/
-*.joblib
-*.pkl
+/soc-alert-triage/dataset_manager_store/**
+!/soc-alert-triage/dataset_manager_store/**/
+!/soc-alert-triage/dataset_manager_store/**/*.joblib
+!/soc-alert-triage/dataset_manager_store/**/*.json
+
+# Runtime analyst state; keep the synthetic alert fixture and its dictionary.
+/soc-alert-triage/data/reviews.csv
+/soc-alert-triage/data/cases.csv
+/soc-alert-triage/data/audit.csv
+
+# Local database files and sidecars.
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Logs and temporary/editor files.
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+Thumbs.db
+.DS_Store
 
 # Secrets
 .env

@@ -30,6 +30,46 @@ def _record(connection, dataset_id: str, check_name: str, result: str, details: 
     )
 
 
+def _stream_label_inventory(files, spec, chunksize: int = 100_000) -> dict:
+    counts: dict[str, int] = {}
+    rows_by_file: dict[str, int] = {}
+    total_rows = 0
+    empty_labels = 0
+    for file_row in files:
+        path = Path(file_row["absolute_path"])
+        header = pd.read_csv(path, dtype=str, nrows=0, low_memory=False)
+        header.columns = [str(column).strip() for column in header.columns]
+        label_name = _find_column(header.columns, spec.label_column)
+        if label_name is None:
+            raise DatasetManagerError(
+                f"{file_row['relative_name']} is missing {spec.label_column}"
+            )
+        file_rows = 0
+        for chunk in pd.read_csv(
+            path,
+            dtype=str,
+            usecols=lambda column: normalise_name(column) == normalise_name(label_name),
+            chunksize=chunksize,
+            low_memory=False,
+        ):
+            actual_label_name = chunk.columns[0]
+            labels = chunk[actual_label_name].fillna("").map(
+                lambda value: str(value).strip()
+            )
+            empty_labels += int(labels.eq("").sum())
+            file_rows += len(labels)
+            for label, count in labels.value_counts().items():
+                counts[str(label)] = counts.get(str(label), 0) + int(count)
+        rows_by_file[file_row["relative_name"]] = file_rows
+        total_rows += file_rows
+    return {
+        "total_rows": total_rows,
+        "empty_labels": empty_labels,
+        "counts": counts,
+        "rows_by_file": rows_by_file,
+    }
+
+
 def validate_dataset(
     store_dir: Path,
     dataset_id: str,
@@ -156,21 +196,54 @@ def validate_dataset(
             schema_detail = f"{len(headers[0]) if headers else 0} columns"
         _record(connection, dataset_id, "schema", "pass" if schema_ok else "fail", schema_detail)
 
+        sample_rows_checked = row_count
+        full_label_inventory = None
+        if spec.source_id == "cic-ddos2019":
+            full_label_inventory = _stream_label_inventory(files, spec)
+            row_count = full_label_inventory["total_rows"]
+            empty_labels = full_label_inventory["empty_labels"]
+            label_counts = full_label_inventory["counts"]
+            for file_row in files:
+                connection.execute(
+                    "UPDATE dataset_files SET row_count = ? WHERE file_id = ?",
+                    (
+                        full_label_inventory["rows_by_file"][file_row["relative_name"]],
+                        file_row["file_id"],
+                    ),
+                )
+            _record(
+                connection,
+                dataset_id,
+                "label_inventory",
+                "pass" if row_count > 0 and empty_labels == 0 else "fail",
+                json.dumps(full_label_inventory),
+            )
+
         recognised = sum(label_counts.values())
         labels_ok = recognised > 0 and empty_labels < row_count
+        if spec.source_id == "cic-ddos2019":
+            labels_ok = recognised > 0 and empty_labels == 0
         _record(
             connection,
             dataset_id,
             "labels",
             "pass" if labels_ok else "fail",
-            json.dumps({"counts": label_counts, "empty": empty_labels}),
+            json.dumps({
+                "counts": label_counts,
+                "empty": empty_labels,
+                "full_scan": spec.source_id == "cic-ddos2019",
+            }),
         )
         _record(
             connection,
             dataset_id,
             "duplicates",
             "pass",
-            json.dumps({"rows": row_count, "duplicate_rows": duplicate_count}),
+            json.dumps({
+                "rows": row_count,
+                "duplicate_rows_sampled": duplicate_count,
+                "sample_rows_checked": sample_rows_checked,
+            }),
         )
         quality_ok = numeric_count > 0 and schema_ok
         _record(

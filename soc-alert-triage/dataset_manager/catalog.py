@@ -153,9 +153,11 @@ def database_path(store_dir: Path) -> Path:
 
 def connect(store_dir: Path) -> sqlite3.Connection:
     store = ensure_store_dirs(store_dir)
-    connection = sqlite3.connect(database_path(store))
+    connection = sqlite3.connect(database_path(store), timeout=30.0)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
+    connection.execute("PRAGMA busy_timeout = 30000")
+    connection.execute("PRAGMA journal_mode = WAL")
     return connection
 
 

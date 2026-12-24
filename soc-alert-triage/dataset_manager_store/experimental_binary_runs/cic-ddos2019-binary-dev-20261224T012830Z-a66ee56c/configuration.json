@@ -1,0 +1,65 @@
+{
+  "experiment_id": "cic-ddos2019-binary-dev-20261224T012830Z-a66ee56c",
+  "task": "binary BENIGN vs MALICIOUS CIC-DDoS2019",
+  "status": "development_validation_only",
+  "independent_test": false,
+  "dataset_id": "cic-ddos2019-d5224f73b59f2be7",
+  "source_archive_sha256": "d5224f73b59f2be783b620bc7046f4bf467c1fe226cfdbc036359ab40f32930d",
+  "model_sha256": "3540451fd460fed8687975ebebac489cb96c77806cc85c05a7965fcd459e6e01",
+  "source_csv_sha256": {
+    "01-12/DrDoS_DNS.csv": "eee1a2cf10be29129f00930e250236c237b97d2941e8cea766006db82047df83",
+    "01-12/DrDoS_LDAP.csv": "fbc836bfb01d9eb5f5a2b4aae3428d7c17f449ede5466273249a9ce6095338b0",
+    "01-12/DrDoS_MSSQL.csv": "534ebd8bb98a571b6e0a65a65091cb22b09156fa4db82e5752a92df02ea5402b",
+    "01-12/DrDoS_NTP.csv": "b4ae33b2a22975f2c4c8b0e2bfc501fee38dae274dca37d4b01010de059c9c2c",
+    "01-12/DrDoS_NetBIOS.csv": "b0dbf6d712a021380cade45f753531a5860d0bfd4d338b4013ea5566d968329e",
+    "01-12/DrDoS_SNMP.csv": "a74a411a37fbb1a4d4acd20bb8a7e93714992e34d9fb08b3b2c5e1795c867eb7",
+    "01-12/DrDoS_SSDP.csv": "0bc1a2bb6dbef3851b7a2177ef74bd801dcf592b69ef5bbe5044821e695423c1",
+    "01-12/DrDoS_UDP.csv": "85c54bf54f987586e1d8da14b76d1167baa4636755cae24e648067e5242d679a",
+    "01-12/Syn.csv": "05a272a7005be14262d3929ad16877db42fc74a03032a3a5b58d0230ab08896a",
+    "01-12/TFTP.csv": "b56314cca3f68c9027e9fa684c7c565df6fc5c510c87f12b1c00390364e44d7c",
+    "01-12/UDPLag.csv": "f67708a8462509932759ffed7eb92dca0f423267609d1be38a461708d4ea5b7e"
+  },
+  "registered_dataset_role": "test",
+  "prior_external_evaluation_partition": true,
+  "feature_count": 78,
+  "feature_columns_sha256": "34411a1ebffd81298549bccbc1897110ece3a90c0cbea0a17983f7930f380330",
+  "feature_compatibility_scope": "All ordered column names are present; feature-unit and extractor semantic equivalence with CIC-IDS2017 and live SOC traffic is unverified.",
+  "feature_imputation": "median, fit on training split only",
+  "sample_caps": {
+    "BENIGN": 50000,
+    "per_ddos_family": 5000
+  },
+  "sample_selection": "bounded per-label uniform random priorities; no global row-signature set",
+  "chunk_size": 10000,
+  "random_state": 42,
+  "n_jobs": 2,
+  "class_weighting": "balanced sample weights computed from training split",
+  "candidate_parameters": {
+    "ExtraTrees": {
+      "n_estimators": 100,
+      "max_depth": 24,
+      "min_samples_leaf": 2,
+      "n_jobs": 2,
+      "random_state": 42
+    },
+    "RandomForest": {
+      "n_estimators": 100,
+      "max_depth": 24,
+      "min_samples_leaf": 2,
+      "n_jobs": 2,
+      "random_state": 42
+    },
+    "HistGradientBoosting": {
+      "max_iter": 100,
+      "learning_rate": 0.1,
+      "max_leaf_nodes": 31,
+      "l2_regularization": 1.0,
+      "early_stopping": true,
+      "random_state": 42
+    }
+  },
+  "selection_rule": "highest validation F1, then average precision, then model name",
+  "decision_threshold": 0.5,
+  "registry_modified": false,
+  "live_detector_modified": false
+}

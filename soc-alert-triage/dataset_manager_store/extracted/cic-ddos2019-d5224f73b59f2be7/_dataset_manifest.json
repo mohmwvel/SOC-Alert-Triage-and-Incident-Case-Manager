@@ -1,0 +1,97 @@
+{
+  "source_id": "cic-ddos2019",
+  "official_page": "https://www.unb.ca/cic/datasets/ddos-2019.html",
+  "license_terms": "CICDDoS2019 may be redistributed, republished, and mirrored in any form; any use or redistribution must cite the dataset and its related published paper.",
+  "citation": "Iman Sharafaldin, Arash Habibi Lashkari, Saqib Hakak, and Ali A. Ghorbani, \"Developing Realistic Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy,\" IEEE 53rd International Carnahan Conference on Security Technology, 2019.",
+  "archive_name": "CSV-01-12.zip",
+  "archive_sha256": "d5224f73b59f2be783b620bc7046f4bf467c1fe226cfdbc036359ab40f32930d",
+  "archive_sha256_provenance": "computed_locally_from_user_supplied_archive",
+  "publisher_checksum": null,
+  "dataset_id": "cic-ddos2019-d5224f73b59f2be7",
+  "files": [
+    {
+      "relative_name": "01-12/DrDoS_DNS.csv",
+      "byte_size": 2133307948,
+      "sha256": "eee1a2cf10be29129f00930e250236c237b97d2941e8cea766006db82047df83",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_LDAP.csv",
+      "byte_size": 917302277,
+      "sha256": "fbc836bfb01d9eb5f5a2b4aae3428d7c17f449ede5466273249a9ce6095338b0",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_MSSQL.csv",
+      "byte_size": 1889181756,
+      "sha256": "534ebd8bb98a571b6e0a65a65091cb22b09156fa4db82e5752a92df02ea5402b",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_NetBIOS.csv",
+      "byte_size": 1697479829,
+      "sha256": "b0dbf6d712a021380cade45f753531a5860d0bfd4d338b4013ea5566d968329e",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_NTP.csv",
+      "byte_size": 645008606,
+      "sha256": "b4ae33b2a22975f2c4c8b0e2bfc501fee38dae274dca37d4b01010de059c9c2c",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_SNMP.csv",
+      "byte_size": 2172579815,
+      "sha256": "a74a411a37fbb1a4d4acd20bb8a7e93714992e34d9fb08b3b2c5e1795c867eb7",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_SSDP.csv",
+      "byte_size": 1252686219,
+      "sha256": "0bc1a2bb6dbef3851b7a2177ef74bd801dcf592b69ef5bbe5044821e695423c1",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/DrDoS_UDP.csv",
+      "byte_size": 1506039371,
+      "sha256": "85c54bf54f987586e1d8da14b76d1167baa4636755cae24e648067e5242d679a",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/Syn.csv",
+      "byte_size": 637312127,
+      "sha256": "05a272a7005be14262d3929ad16877db42fc74a03032a3a5b58d0230ab08896a",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/TFTP.csv",
+      "byte_size": 9302011115,
+      "sha256": "b56314cca3f68c9027e9fa684c7c565df6fc5c510c87f12b1c00390364e44d7c",
+      "role": "test"
+    },
+    {
+      "relative_name": "01-12/UDPLag.csv",
+      "byte_size": 157968770,
+      "sha256": "f67708a8462509932759ffed7eb92dca0f423267609d1be38a461708d4ea5b7e",
+      "role": "test"
+    }
+  ],
+  "split_policy": {
+    "train": [],
+    "validation": [],
+    "test": [
+      "01-12/DrDoS_DNS.csv",
+      "01-12/DrDoS_LDAP.csv",
+      "01-12/DrDoS_MSSQL.csv",
+      "01-12/DrDoS_NetBIOS.csv",
+      "01-12/DrDoS_NTP.csv",
+      "01-12/DrDoS_SNMP.csv",
+      "01-12/DrDoS_SSDP.csv",
+      "01-12/DrDoS_UDP.csv",
+      "01-12/Syn.csv",
+      "01-12/TFTP.csv",
+      "01-12/UDPLag.csv"
+    ],
+    "unassigned": []
+  }
+}

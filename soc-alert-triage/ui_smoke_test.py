@@ -53,6 +53,15 @@ def main() -> int:
 
             page.get_by_role("heading", name="SOC Alert Triage and Incident Case Manager").wait_for()
             page.get_by_text("Synthetic data only").wait_for()
+            page.get_by_text("CIC-DDoS2019 (Development Model)", exact=True).wait_for()
+            page.get_by_role("combobox", name="CIC detector").click()
+            page.get_by_role(
+                "option",
+                name="IsolationForest-76 benign-only (experimental)",
+            ).click()
+            page.get_by_text("Experimental mode active for CIC benchmark data.").wait_for()
+            page.get_by_role("combobox", name="CIC detector").click()
+            page.get_by_role("option", name="ExtraTrees-80 baseline (default)").click()
             page.get_by_role("tab", name="2. Alert list").click()
             page.get_by_text("Filter the alerts by host or by severity").wait_for()
 

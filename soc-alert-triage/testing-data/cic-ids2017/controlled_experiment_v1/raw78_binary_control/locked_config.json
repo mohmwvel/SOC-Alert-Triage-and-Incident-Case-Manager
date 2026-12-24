@@ -1,0 +1,15 @@
+{
+  "experiment_id": "raw78_binary_control",
+  "locked_at": "2026-12-23T18:59:39+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "status": "locked_awaiting_test_approval",
+  "test_evaluated": false,
+  "baseline_model_sha256": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\model.joblib",
+  "model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+  "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\feature_columns.json",
+  "feature_columns_sha256": "e5cf1de91256e65c192e5b689d899cff783b64fa82d69c048bf6922ea2303ea2",
+  "seen_feature_signatures_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\seen_feature_signatures.txt",
+  "primary_threshold_fpr_le_1pct": 0.2,
+  "secondary_threshold_fpr_le_5pct": 0.06
+}

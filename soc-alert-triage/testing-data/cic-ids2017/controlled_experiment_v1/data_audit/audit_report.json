@@ -1,0 +1,84 @@
+{
+  "audit_status": "Thursday-Friday not read",
+  "test_files": [
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+  ],
+  "train": {
+    "rows": 975827,
+    "class_counts": {
+      "BENIGN": 961992,
+      "Brute Force": 13835
+    },
+    "binary_counts": {
+      "BENIGN": 961992,
+      "MALICIOUS": 13835
+    },
+    "exact_feature_plus_label_signatures": 924774,
+    "within_split_duplicate_rows": 51053,
+    "file_details": [
+      {
+        "file": "Monday-WorkingHours.pcap_ISCX.csv",
+        "rows": 529918,
+        "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+        "class_counts": {
+          "BENIGN": 529918
+        },
+        "within_split_duplicate_signatures": 26935
+      },
+      {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "rows": 445909,
+        "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+        "class_counts": {
+          "BENIGN": 432074,
+          "Brute Force": 13835
+        },
+        "within_split_duplicate_signatures": 24065
+      }
+    ]
+  },
+  "validation": {
+    "rows": 692703,
+    "class_counts": {
+      "BENIGN": 440031,
+      "DoS": 252661,
+      "Heartbleed": 11
+    },
+    "binary_counts": {
+      "BENIGN": 440031,
+      "MALICIOUS": 252672
+    },
+    "exact_feature_plus_label_signatures": 610794,
+    "within_split_duplicate_rows": 81909,
+    "file_details": [
+      {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": 692703,
+        "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a",
+        "class_counts": {
+          "BENIGN": 440031,
+          "DoS": 252661,
+          "Heartbleed": 11
+        },
+        "within_split_duplicate_signatures": 81909
+      }
+    ]
+  },
+  "train_validation_overlap": {
+    "exact_feature_plus_label_signatures": 8229
+  },
+  "duplicate_audit_method": "78 original numeric CIC features plus category label; IP and timestamp excluded",
+  "natural_validation_class_counts": {
+    "BENIGN": 440031,
+    "DoS": 252661,
+    "Heartbleed": 11
+  },
+  "natural_validation_binary_counts": {
+    "BENIGN": 440031,
+    "MALICIOUS": 252672
+  }
+}

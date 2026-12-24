@@ -25,6 +25,8 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import Pipeline
 
+from dataset_manager.integrity import verify_json_hash_manifest
+
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "testing-data" / "cic-ids2017"
@@ -352,6 +354,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--test-limit", type=int, default=0)
     args = parser.parse_args()
+
+    source_files = (*TRAIN_FILES, *VALIDATION_FILES, *TEST_FILES)
+    verify_json_hash_manifest(
+        {name: ORIGINAL_DIR / name for name in source_files},
+        DATA_DIR / "import_manifest.json",
+        context="CIC-IDS2017 model improvement",
+    )
 
     probe_path = ORIGINAL_DIR / "Monday-WorkingHours.pcap_ISCX.csv"
     probe = pd.read_csv(probe_path, nrows=5, dtype=str)

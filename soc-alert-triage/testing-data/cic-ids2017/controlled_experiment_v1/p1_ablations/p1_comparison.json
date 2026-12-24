@@ -1,0 +1,582 @@
+{
+  "experiment_id": "p1_ablations",
+  "created_at": "2026-12-23T19:06:13+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "status": "validation_complete_test_unread",
+  "test_evaluated": false,
+  "live_model_modified": false,
+  "baseline_model_sha256_verified": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "validation_split": "Wednesday-workingHours.pcap_ISCX.csv (natural, overlap-free, 602,449 rows)",
+  "selection_criterion": "Maximize Wednesday F1 at FPR <= 1.0%, tie-break PR-AUC then ROC-AUC",
+  "candidates": [
+    {
+      "candidate": "isoforest_76_benign_only",
+      "feature_count": 76,
+      "score_direction": "anomaly_score",
+      "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\model.joblib",
+      "model_sha256": "51b37a9fc1825cecde00691b49c570aefd49cc51a335d3d1bba462ef40d9e53a",
+      "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\feature_columns.json",
+      "feature_columns_sha256": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+      "roc_auc": 0.9441945662213882,
+      "pr_auc": 0.8850262538330985,
+      "primary_fpr_le_1pct": {
+        "threshold": 0.11798977241536464,
+        "max_fpr_budget": 0.01,
+        "constraint_satisfied": true,
+        "precision": 0.9658069394270352,
+        "recall": 0.5935441234175255,
+        "f1": 0.7352405073006006,
+        "false_positive_rate": 0.009956821156410162,
+        "true_positives": 114960,
+        "false_positives": 4070,
+        "false_negatives": 78724,
+        "true_negatives": 404695
+      },
+      "primary_confusion_matrix": [
+        [
+          404695,
+          4070
+        ],
+        [
+          78724,
+          114960
+        ]
+      ],
+      "primary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 4070,
+          "flag_rate": 0.009956821156410162
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 2,
+          "flag_rate": 0.00019443904335990667
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 113873,
+          "flag_rate": 0.6590826219071046
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 835,
+          "flag_rate": 0.15971690895179802
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 239,
+          "flag_rate": 0.04439078751857355
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 11,
+          "flag_rate": 1.0
+        }
+      },
+      "secondary_fpr_le_5pct": {
+        "threshold": -0.030470104448371615,
+        "max_fpr_budget": 0.05,
+        "constraint_satisfied": true,
+        "precision": 0.9005386324869109,
+        "recall": 0.8640724066004419,
+        "f1": 0.881928726697846,
+        "false_positive_rate": 0.04521913568921018,
+        "true_positives": 167357,
+        "false_positives": 18484,
+        "false_negatives": 26327,
+        "true_negatives": 390281
+      },
+      "secondary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 18484,
+          "flag_rate": 0.04521913568921018
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 6182,
+          "flag_rate": 0.6010110830254715
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 153661,
+          "flag_rate": 0.8893705686586602
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 4340,
+          "flag_rate": 0.8301453710788065
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 3163,
+          "flag_rate": 0.587481426448737
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 11,
+          "flag_rate": 1.0
+        }
+      },
+      "notes": "Unsupervised anomaly baseline on 76 port-free features fit ONLY on 60k Mon-Tue BENIGN."
+    },
+    {
+      "candidate": "isoforest_78_benign_only",
+      "feature_count": 78,
+      "score_direction": "anomaly_score",
+      "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_78_benign_only\\model.joblib",
+      "model_sha256": "e0035fb4d063687440e1f0763bb1f87387c32ad193148d18278d7f9535ed1024",
+      "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_78_benign_only\\feature_columns.json",
+      "feature_columns_sha256": "e5cf1de91256e65c192e5b689d899cff783b64fa82d69c048bf6922ea2303ea2",
+      "roc_auc": 0.9392868551608565,
+      "pr_auc": 0.8644679528760314,
+      "primary_fpr_le_1pct": {
+        "threshold": 0.11658134229372631,
+        "max_fpr_budget": 0.01,
+        "constraint_satisfied": true,
+        "precision": 0.9486763707670262,
+        "recall": 0.3896604778918238,
+        "f1": 0.5524195024118169,
+        "false_positive_rate": 0.009988624270668966,
+        "true_positives": 75471,
+        "false_positives": 4083,
+        "false_negatives": 118213,
+        "true_negatives": 404682
+      },
+      "primary_confusion_matrix": [
+        [
+          404682,
+          4083
+        ],
+        [
+          118213,
+          75471
+        ]
+      ],
+      "primary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 4083,
+          "flag_rate": 0.009988624270668966
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 74321,
+          "flag_rate": 0.4301606135146867
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 942,
+          "flag_rate": 0.18018362662586074
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 197,
+          "flag_rate": 0.03658989598811293
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 11,
+          "flag_rate": 1.0
+        }
+      },
+      "secondary_fpr_le_5pct": {
+        "threshold": -0.03637890561620766,
+        "max_fpr_budget": 0.05,
+        "constraint_satisfied": true,
+        "precision": 0.9008964893777309,
+        "recall": 0.8643925156440387,
+        "f1": 0.8822670741989882,
+        "false_positive_rate": 0.04505522733110712,
+        "true_positives": 167419,
+        "false_positives": 18417,
+        "false_negatives": 26265,
+        "true_negatives": 390348
+      },
+      "secondary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 18417,
+          "flag_rate": 0.04505522733110712
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 6470,
+          "flag_rate": 0.629010305269298
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 153487,
+          "flag_rate": 0.8883634785125163
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 4341,
+          "flag_rate": 0.8303366488140781
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 3110,
+          "flag_rate": 0.5776374442793462
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 11,
+          "flag_rate": 1.0
+        }
+      },
+      "notes": "Unsupervised anomaly baseline fit ONLY on 60k Mon-Tue BENIGN flows; no attack labels used."
+    },
+    {
+      "candidate": "engineered_89_binary",
+      "feature_count": 89,
+      "score_direction": "probability",
+      "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\engineered_89_binary\\model.joblib",
+      "model_sha256": "e8d4340e4660de8915344a35af9bb115df2892f107400ef67cb56595dc02b1bb",
+      "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\engineered_89_binary\\feature_columns.json",
+      "feature_columns_sha256": "ea69c74bdb5d29a339f3140c3c82ab80654f98bf3672d9c838566cfe513bedd2",
+      "roc_auc": 0.5423776995596102,
+      "pr_auc": 0.383858277373573,
+      "primary_fpr_le_1pct": {
+        "threshold": 0.05,
+        "max_fpr_budget": 0.01,
+        "constraint_satisfied": true,
+        "precision": 0.7647892769686815,
+        "recall": 0.03063753330166663,
+        "f1": 0.05891492878878888,
+        "false_positive_rate": 0.004464667963255171,
+        "true_positives": 5934,
+        "false_positives": 1825,
+        "false_negatives": 187750,
+        "true_negatives": 406940
+      },
+      "primary_confusion_matrix": [
+        [
+          406940,
+          1825
+        ],
+        [
+          187750,
+          5934
+        ]
+      ],
+      "primary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 1825,
+          "flag_rate": 0.004464667963255171
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 73,
+          "flag_rate": 0.007097025082636594
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 4777,
+          "flag_rate": 0.027648676023730286
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 702,
+          "flag_rate": 0.1342769701606733
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 382,
+          "flag_rate": 0.07095096582466567
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "secondary_fpr_le_5pct": {
+        "threshold": 0.01,
+        "max_fpr_budget": 0.05,
+        "constraint_satisfied": true,
+        "precision": 0.613628767473409,
+        "recall": 0.16114392515644038,
+        "f1": 0.2552556359309253,
+        "false_positive_rate": 0.04807652318569349,
+        "true_positives": 31211,
+        "false_positives": 19652,
+        "false_negatives": 162473,
+        "true_negatives": 389113
+      },
+      "secondary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 19652,
+          "flag_rate": 0.04807652318569349
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 1040,
+          "flag_rate": 0.10110830254715147
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 22741,
+          "flag_rate": 0.1316220518014759
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 2287,
+          "flag_rate": 0.43745218056618207
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 5143,
+          "flag_rate": 0.9552377414561665
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "notes": "89 engineered features (ratios/logs/TCP flag sum/port flags) on clean natural Wed."
+    },
+    {
+      "candidate": "raw78_binary_control",
+      "feature_count": 78,
+      "score_direction": "probability",
+      "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\model.joblib",
+      "model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+      "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\feature_columns.json",
+      "feature_columns_sha256": "e5cf1de91256e65c192e5b689d899cff783b64fa82d69c048bf6922ea2303ea2",
+      "roc_auc": 0.5624151809769816,
+      "pr_auc": 0.36901245126558835,
+      "primary_fpr_le_1pct": {
+        "threshold": 0.2,
+        "max_fpr_budget": 0.01,
+        "constraint_satisfied": true,
+        "precision": 0.22939612609191037,
+        "recall": 0.0062369633010470665,
+        "f1": 0.012143754712239257,
+        "false_positive_rate": 0.009927464435555882,
+        "true_positives": 1208,
+        "false_positives": 4058,
+        "false_negatives": 192476,
+        "true_negatives": 404707
+      },
+      "primary_confusion_matrix": [
+        [
+          404707,
+          4058
+        ],
+        [
+          192476,
+          1208
+        ]
+      ],
+      "primary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 4058,
+          "flag_rate": 0.009927464435555882
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 73,
+          "flag_rate": 0.007097025082636594
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 700,
+          "flag_rate": 0.004051512082187817
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 284,
+          "flag_rate": 0.05432287681713849
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 151,
+          "flag_rate": 0.028046062407132245
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "secondary_fpr_le_5pct": {
+        "threshold": 0.06,
+        "max_fpr_budget": 0.05,
+        "constraint_satisfied": true,
+        "precision": 0.1137098889568943,
+        "recall": 0.013429090683794222,
+        "f1": 0.02402127836422575,
+        "false_positive_rate": 0.04959573348990251,
+        "true_positives": 2601,
+        "false_positives": 20273,
+        "false_negatives": 191083,
+        "true_negatives": 388492
+      },
+      "secondary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 20273,
+          "flag_rate": 0.04959573348990251
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 81,
+          "flag_rate": 0.00787478125607622
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 1801,
+          "flag_rate": 0.01042396180002894
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 362,
+          "flag_rate": 0.0692425401683244
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 357,
+          "flag_rate": 0.0663075780089153
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "notes": "P0 baseline control (reused)."
+    },
+    {
+      "candidate": "ablation_76_no_port_dup",
+      "feature_count": 76,
+      "score_direction": "probability",
+      "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\ablation_76_no_port_dup\\model.joblib",
+      "model_sha256": "8d86356842491525938c1eaab1219883b4ce8fed071a44820e37fd264a1de897",
+      "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\ablation_76_no_port_dup\\feature_columns.json",
+      "feature_columns_sha256": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+      "roc_auc": 0.4141736702029025,
+      "pr_auc": 0.3062647954081282,
+      "primary_fpr_le_1pct": {
+        "threshold": 0.37,
+        "max_fpr_budget": 0.01,
+        "constraint_satisfied": true,
+        "precision": 0.04674893213099193,
+        "recall": 0.0010171206707833378,
+        "f1": 0.0019909246177323672,
+        "false_positive_rate": 0.009827162305970423,
+        "true_positives": 197,
+        "false_positives": 4017,
+        "false_negatives": 193487,
+        "true_negatives": 404748
+      },
+      "primary_confusion_matrix": [
+        [
+          404748,
+          4017
+        ],
+        [
+          193487,
+          197
+        ]
+      ],
+      "primary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 4017,
+          "flag_rate": 0.009827162305970423
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 45,
+          "flag_rate": 0.0043748784755979
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 25,
+          "flag_rate": 0.0001446968600781363
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 6,
+          "flag_rate": 0.0011476664116296864
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 121,
+          "flag_rate": 0.022473997028231798
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "secondary_fpr_le_5pct": {
+        "threshold": 0.09,
+        "max_fpr_budget": 0.05,
+        "constraint_satisfied": true,
+        "precision": 0.04958875286916603,
+        "recall": 0.005354081906610768,
+        "f1": 0.009664672221290239,
+        "false_positive_rate": 0.04862206891490221,
+        "true_positives": 1037,
+        "false_positives": 19875,
+        "false_negatives": 192647,
+        "true_negatives": 388890
+      },
+      "secondary_per_raw_label": {
+        "BENIGN": {
+          "support": 408765,
+          "flagged_malicious": 19875,
+          "flag_rate": 0.04862206891490221
+        },
+        "DoS GoldenEye": {
+          "support": 10286,
+          "flagged_malicious": 73,
+          "flag_rate": 0.007097025082636594
+        },
+        "DoS Hulk": {
+          "support": 172775,
+          "flagged_malicious": 480,
+          "flag_rate": 0.0027781797135002172
+        },
+        "DoS Slowhttptest": {
+          "support": 5228,
+          "flagged_malicious": 302,
+          "flag_rate": 0.05776587605202754
+        },
+        "DoS slowloris": {
+          "support": 5384,
+          "flagged_malicious": 182,
+          "flag_rate": 0.0338038632986627
+        },
+        "Heartbleed": {
+          "support": 11,
+          "flagged_malicious": 0,
+          "flag_rate": 0.0
+        }
+      },
+      "notes": "Drops Destination Port and duplicate Fwd Header Length.1."
+    }
+  ],
+  "selected_winner": "isoforest_76_benign_only",
+  "delta_vs_p0_raw78": {
+    "f1_at_fpr_le_1pct": 0.7230967525883614,
+    "pr_auc": 0.5160138025675102
+  },
+  "stacking_decision": {
+    "activated": false,
+    "reason": "Not activated: supervised stacking cannot be honestly trained on Mon-Tue because Mon-Tue contains only Brute Force while Wednesday contains only DoS/Heartbleed; fitting a meta-learner on Wednesday would leak validation labels."
+  }
+}

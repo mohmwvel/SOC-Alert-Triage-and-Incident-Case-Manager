@@ -1,0 +1,223 @@
+{
+  "experiment_id": "raw78_binary_control",
+  "candidate": "raw78_binary_control",
+  "evaluated_at": "2026-12-23T19:08:19+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "single_shot_lock_applied": true,
+  "thresholds_locked_before_test": true,
+  "live_model_modified": false,
+  "baseline_model_sha256_verified": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "locked_model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+  "score_direction": "probability",
+  "feature_count": 78,
+  "test_audit": {
+    "test_files": [
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+    ],
+    "test_file_sha256": {
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": "6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee"
+    },
+    "raw_rows": 1162213,
+    "duplicates_against_train_or_validation": 59282,
+    "duplicates_within_test": 108524,
+    "evaluated_unique_rows": 994407,
+    "benign_rows": 772007,
+    "malicious_rows": 222400
+  },
+  "roc_auc": 0.7422628431955547,
+  "pr_auc": 0.4920277093659343,
+  "primary_fpr_le_1pct_locked_threshold": {
+    "threshold": 0.2,
+    "metrics": {
+      "true_positives": 3346,
+      "false_positives": 6126,
+      "false_negatives": 219054,
+      "true_negatives": 765881,
+      "precision": 0.3532516891891892,
+      "recall": 0.015044964028776978,
+      "f1": 0.02886075075903947,
+      "false_positive_rate": 0.007935161209678151
+    },
+    "confusion_matrix": [
+      [
+        765881,
+        6126
+      ],
+      [
+        219054,
+        3346
+      ]
+    ],
+    "per_attack_recall": {
+      "DDoS": {
+        "support": 128013,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 128013,
+        "binary_recall": 0.0
+      },
+      "Port Scan": {
+        "support": 90255,
+        "caught_as_malicious": 3102,
+        "missed_as_benign": 87153,
+        "binary_recall": 0.03436928702010969
+      },
+      "Web Attack": {
+        "support": 2143,
+        "caught_as_malicious": 244,
+        "missed_as_benign": 1899,
+        "binary_recall": 0.1138590760615959
+      },
+      "Bot": {
+        "support": 1953,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 1953,
+        "binary_recall": 0.0
+      },
+      "Infiltration": {
+        "support": 36,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 36,
+        "binary_recall": 0.0
+      },
+      "DoS": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      },
+      "Brute Force": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      },
+      "Heartbleed": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      }
+    }
+  },
+  "secondary_fpr_le_5pct_locked_threshold": {
+    "threshold": 0.06,
+    "metrics": {
+      "true_positives": 90450,
+      "false_positives": 68786,
+      "false_negatives": 131950,
+      "true_negatives": 703221,
+      "precision": 0.5680248185083775,
+      "recall": 0.4066996402877698,
+      "f1": 0.47401188567116315,
+      "false_positive_rate": 0.08910022836580497
+    },
+    "confusion_matrix": [
+      [
+        703221,
+        68786
+      ],
+      [
+        131950,
+        90450
+      ]
+    ],
+    "per_attack_recall": {
+      "DDoS": {
+        "support": 128013,
+        "caught_as_malicious": 2,
+        "missed_as_benign": 128011,
+        "binary_recall": 1.5623413247092093e-05
+      },
+      "Port Scan": {
+        "support": 90255,
+        "caught_as_malicious": 89674,
+        "missed_as_benign": 581,
+        "binary_recall": 0.9935626835078389
+      },
+      "Web Attack": {
+        "support": 2143,
+        "caught_as_malicious": 771,
+        "missed_as_benign": 1372,
+        "binary_recall": 0.35977601493233785
+      },
+      "Bot": {
+        "support": 1953,
+        "caught_as_malicious": 2,
+        "missed_as_benign": 1951,
+        "binary_recall": 0.0010240655401945725
+      },
+      "Infiltration": {
+        "support": 36,
+        "caught_as_malicious": 1,
+        "missed_as_benign": 35,
+        "binary_recall": 0.027777777777777776
+      },
+      "DoS": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      },
+      "Brute Force": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      },
+      "Heartbleed": {
+        "support": 0,
+        "caught_as_malicious": 0,
+        "missed_as_benign": 0,
+        "binary_recall": 0.0
+      }
+    }
+  },
+  "reference_comparisons": {
+    "baseline_extratrees80_multiclass_mon_tue": {
+      "model": "ExtraTrees-80",
+      "scope": "original multiclass comparison",
+      "precision": 0.9773440915775666,
+      "recall": 0.11028089358514938,
+      "f1": 0.19819768988336572,
+      "false_positive_rate": 0.000738288414311915,
+      "true_positives": 24589,
+      "false_positives": 570,
+      "false_negatives": 198378,
+      "true_negatives": 771486
+    },
+    "cic_feature_classifier_mon_wed_different_split": {
+      "true_positives": 54215,
+      "false_positives": 7361,
+      "false_negatives": 168752,
+      "true_negatives": 764695,
+      "precision": 0.8804566714304274,
+      "recall": 0.24315257414774383,
+      "f1": 0.3810671849245984,
+      "false_positive_rate": 0.009534282487280716
+    },
+    "prior_binary_89feat_balanced_val": {
+      "true_positives": 91383,
+      "false_positives": 69720,
+      "false_negatives": 131584,
+      "true_negatives": 702336,
+      "precision": 0.5672333848531684,
+      "recall": 0.40984988810003276,
+      "f1": 0.4758663785247481,
+      "false_positive_rate": 0.09030433025583637
+    }
+  },
+  "limitations": [
+    "DDoS, Port Scan, Web Attack, Bot, and Infiltration have ZERO supervised training examples in Mon-Tue.",
+    "DoS, Brute Force, and Heartbleed have ZERO test examples in Thu-Fri.",
+    "Thursday-Friday was evaluated ONCE using thresholds locked strictly on Wednesday validation.",
+    "No live model replacement or activation was performed."
+  ]
+}

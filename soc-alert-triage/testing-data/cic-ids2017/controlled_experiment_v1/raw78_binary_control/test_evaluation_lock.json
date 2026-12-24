@@ -1,0 +1,7 @@
+{
+  "locked_at": "2026-12-23T19:08:19+00:00",
+  "experiment_id": "raw78_binary_control",
+  "candidate": "raw78_binary_control",
+  "model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+  "report_path": "testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\test_evaluation_report.json"
+}

@@ -1,0 +1,188 @@
+{
+  "experiment_id": "dual_layer_detector",
+  "created_at": "2026-12-23T19:21:53+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "test_evaluated": false,
+  "live_model_modified": false,
+  "baseline_model_sha256_verified": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "layer1_selection_on_wednesday": {
+    "isoforest_76_raw": {
+      "roc_auc": 0.9441945662213882,
+      "pr_auc": 0.8850262538330985
+    },
+    "isoforest_76_log_robust": {
+      "roc_auc": 0.949701548347324,
+      "pr_auc": 0.8173629471057208
+    },
+    "selected": "isoforest_76_raw",
+    "preprocess": "raw",
+    "model_sha256": "8d5cfa512b6fc311376b99392887870f7e7d4f6fbb3558728b4c7511c79f1a4f"
+  },
+  "layer2_reference": {
+    "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\raw78_binary_control\\model.joblib",
+    "model_sha256": "cf5a8b230b029e0e5cf728a0e7652b9be14deb7d90d7560b8d2f0b3fd1c3c545",
+    "feature_count": 78
+  },
+  "calibration_method": "Benign-only empirical quantile on overlap-free Wednesday (zero attack-label peeking)",
+  "validation_fusion_1pct_budget": {
+    "policy": "dual_or_budget_1pct (0.5% + 0.5% benign-quantile)",
+    "layer1_threshold": 0.1713142962857589,
+    "layer2_threshold": 0.270144799061379,
+    "combined_metrics": {
+      "true_positives": 10913,
+      "false_positives": 4165,
+      "false_negatives": 182771,
+      "true_negatives": 404600,
+      "precision": 0.723769730733519,
+      "recall": 0.0563443547221247,
+      "f1": 0.104549678581351,
+      "false_positive_rate": 0.010189228529839884
+    },
+    "layer1_only_metrics": {
+      "true_positives": 10570,
+      "false_positives": 2045,
+      "false_negatives": 183114,
+      "true_negatives": 406720,
+      "precision": 0.8378913991280222,
+      "recall": 0.05457342888416183,
+      "f1": 0.10247262468552924,
+      "false_positive_rate": 0.005002874512250315
+    },
+    "layer2_only_metrics": {
+      "true_positives": 343,
+      "false_positives": 2120,
+      "false_negatives": 193341,
+      "true_negatives": 406645,
+      "precision": 0.13926106374340236,
+      "recall": 0.0017709258379628673,
+      "f1": 0.003497376967274544,
+      "false_positive_rate": 0.0051863540175895685
+    },
+    "overlap_flagged_both": 0,
+    "confusion_matrix": [
+      [
+        404600,
+        4165
+      ],
+      [
+        182771,
+        10913
+      ]
+    ],
+    "per_raw_label": {
+      "BENIGN": {
+        "support": 408765,
+        "flagged_malicious": 4165,
+        "flag_rate": 0.010189228529839884
+      },
+      "DoS GoldenEye": {
+        "support": 10286,
+        "flagged_malicious": 73,
+        "flag_rate": 0.007097025082636594
+      },
+      "DoS Hulk": {
+        "support": 172775,
+        "flagged_malicious": 10701,
+        "flag_rate": 0.06193604398784546
+      },
+      "DoS Slowhttptest": {
+        "support": 5228,
+        "flagged_malicious": 6,
+        "flag_rate": 0.0011476664116296864
+      },
+      "DoS slowloris": {
+        "support": 5384,
+        "flagged_malicious": 123,
+        "flag_rate": 0.022845468053491826
+      },
+      "Heartbleed": {
+        "support": 11,
+        "flagged_malicious": 10,
+        "flag_rate": 0.9090909090909091
+      }
+    }
+  },
+  "validation_fusion_5pct_budget": {
+    "policy": "dual_or_budget_5pct (2.5% + 2.5% benign-quantile)",
+    "layer1_threshold": 0.020289845740462137,
+    "layer2_threshold": 0.09236755599432528,
+    "combined_metrics": {
+      "true_positives": 150866,
+      "false_positives": 20440,
+      "false_negatives": 42818,
+      "true_negatives": 388325,
+      "precision": 0.8806813538346584,
+      "recall": 0.778928564052787,
+      "f1": 0.8266856626208938,
+      "false_positive_rate": 0.050004281188457914
+    },
+    "layer1_only_metrics": {
+      "true_positives": 149519,
+      "false_positives": 10220,
+      "false_negatives": 44165,
+      "true_negatives": 398545,
+      "precision": 0.9360206336586557,
+      "recall": 0.7719739369281923,
+      "f1": 0.8461192395514723,
+      "false_positive_rate": 0.025002140594228957
+    },
+    "layer2_only_metrics": {
+      "true_positives": 1357,
+      "false_positives": 10221,
+      "false_negatives": 192327,
+      "true_negatives": 398544,
+      "precision": 0.11720504404905856,
+      "recall": 0.007006257615497408,
+      "f1": 0.013222125868402336,
+      "false_positive_rate": 0.02500458698763348
+    },
+    "overlap_flagged_both": 11,
+    "confusion_matrix": [
+      [
+        388325,
+        20440
+      ],
+      [
+        42818,
+        150866
+      ]
+    ],
+    "per_raw_label": {
+      "BENIGN": {
+        "support": 408765,
+        "flagged_malicious": 20440,
+        "flag_rate": 0.050004281188457914
+      },
+      "DoS GoldenEye": {
+        "support": 10286,
+        "flagged_malicious": 2057,
+        "flag_rate": 0.199980556095664
+      },
+      "DoS Hulk": {
+        "support": 172775,
+        "flagged_malicious": 144086,
+        "flag_rate": 0.8339516712487339
+      },
+      "DoS Slowhttptest": {
+        "support": 5228,
+        "flagged_malicious": 1565,
+        "flag_rate": 0.2993496557000765
+      },
+      "DoS slowloris": {
+        "support": 5384,
+        "flagged_malicious": 3147,
+        "flag_rate": 0.5845096582466568
+      },
+      "Heartbleed": {
+        "support": 11,
+        "flagged_malicious": 11,
+        "flag_rate": 1.0
+      }
+    }
+  },
+  "limitations": [
+    "Thursday-Friday was NOT read during fitting or threshold calibration.",
+    "Because Thursday-Friday was already inspected once in P2, any later Thu-Fri check on this artifact must be labeled post_p2_benchmark_reference.",
+    "Live production model best_feature_classifier.joblib was NOT modified or replaced."
+  ]
+}

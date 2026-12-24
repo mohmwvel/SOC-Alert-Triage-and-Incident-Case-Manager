@@ -1,0 +1,21 @@
+{
+  "experiment_id": "p1_selected_winner",
+  "locked_at": "2026-12-23T19:06:13+00:00",
+  "git_commit": "524c5fa25f95ee9e521655901f5f6062ae44f471",
+  "status": "locked_awaiting_single_shot_test",
+  "test_evaluated": false,
+  "baseline_model_sha256": "f29375786ff04da745b47dc9e3865ef65f081af0d09a0807b248e1bcb6dbd77e",
+  "candidate": "isoforest_76_benign_only",
+  "feature_count": 76,
+  "score_direction": "anomaly_score",
+  "model_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\model.joblib",
+  "model_sha256": "51b37a9fc1825cecde00691b49c570aefd49cc51a335d3d1bba462ef40d9e53a",
+  "feature_columns_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\isoforest_76_benign_only\\feature_columns.json",
+  "feature_columns_sha256": "2e172ceae1c93eb29012274c5ff35d665473ba859c89e38963875db97b7c3b0e",
+  "seen_feature_signatures_path": "D:\\soc alert for uni year 3\\SOC-Alert-Triage-and-Incident-Case-Manager-main\\soc-alert-triage\\testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\seen_feature_signatures.txt",
+  "primary_threshold_fpr_le_1pct": 0.11798977241536464,
+  "secondary_threshold_fpr_le_5pct": -0.030470104448371615,
+  "validation_f1_fpr_le_1pct": 0.7352405073006006,
+  "validation_pr_auc": 0.8850262538330985,
+  "validation_roc_auc": 0.9441945662213882
+}

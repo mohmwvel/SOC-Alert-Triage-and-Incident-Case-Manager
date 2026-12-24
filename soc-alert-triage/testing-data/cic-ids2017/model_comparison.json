@@ -1,0 +1,231 @@
+{
+  "method": "Train: Monday-Tuesday; validate: Wednesday; test: Thursday-Friday",
+  "training_only_tuning": true,
+  "test_used_for_tuning": false,
+  "feature_rule": "78 numeric CIC flow fields; Label/IP/timestamp excluded",
+  "feature_count": 78,
+  "training_duplicate_records_removed": 51053,
+  "validation_duplicate_records_removed": 81909,
+  "test_duplicate_records_against_training_or_validation": 59225,
+  "test_duplicate_records_within_test": 107965,
+  "training_records": 19152,
+  "validation_records": 20011,
+  "test_records": 995023,
+  "model_comparison": [
+    {
+      "model": "ExtraTrees-40",
+      "validation_precision": 0.8258064516129032,
+      "validation_recall": 0.01278593547098192,
+      "validation_f1": 0.025181979146173518,
+      "validation_fpr": 0.0027,
+      "validation_thresholds": {
+        "DDoS": 1.0,
+        "Port Scan": 1.0
+      },
+      "test_precision": 0.9702689948088721,
+      "test_recall": 0.18442190996873978,
+      "test_f1": 0.3099337848176162,
+      "test_fpr": 0.0016320059684789704,
+      "test_true_positives": 41120,
+      "test_false_positives": 1260,
+      "test_false_negatives": 181847,
+      "test_true_negatives": 770796
+    },
+    {
+      "model": "ExtraTrees-80",
+      "validation_precision": 0.8366013071895425,
+      "validation_recall": 0.01278593547098192,
+      "validation_f1": 0.025186934277843367,
+      "validation_fpr": 0.0025,
+      "validation_thresholds": {
+        "DDoS": 1.0,
+        "Port Scan": 1.0
+      },
+      "test_precision": 0.9773440915775666,
+      "test_recall": 0.11028089358514938,
+      "test_f1": 0.19819768988336572,
+      "test_fpr": 0.0007382884143119152,
+      "test_true_positives": 24589,
+      "test_false_positives": 570,
+      "test_false_negatives": 198378,
+      "test_true_negatives": 771486
+    },
+    {
+      "model": "RandomForest-80",
+      "validation_precision": 0.0,
+      "validation_recall": 0.0,
+      "validation_f1": 0.0,
+      "validation_fpr": 0.0022,
+      "validation_thresholds": {
+        "DDoS": 1.0,
+        "Port Scan": 1.0
+      },
+      "test_precision": 0.5995525727069351,
+      "test_recall": 0.0012019715922087124,
+      "test_f1": 0.002399133447322012,
+      "test_fpr": 0.0002318484669505839,
+      "test_true_positives": 268,
+      "test_false_positives": 179,
+      "test_false_negatives": 222699,
+      "test_true_negatives": 771877
+    },
+    {
+      "model": "HistGradientBoosting-100",
+      "validation_precision": 0.0,
+      "validation_recall": 0.0,
+      "validation_f1": 0.0,
+      "validation_fpr": 0.0004,
+      "validation_thresholds": {
+        "DDoS": 1.0,
+        "Port Scan": 1.0
+      },
+      "test_precision": 0.6236994219653179,
+      "test_recall": 0.004839281149228361,
+      "test_f1": 0.009604044557782259,
+      "test_fpr": 0.0008432030837141347,
+      "test_true_positives": 1079,
+      "test_false_positives": 651,
+      "test_false_negatives": 221888,
+      "test_true_negatives": 771405
+    }
+  ],
+  "selected_model": "ExtraTrees-80",
+  "validation_tuned_category_thresholds": {
+    "DDoS": 1.0,
+    "Port Scan": 1.0
+  },
+  "selected_binary_metrics": {
+    "true_positives": 24589,
+    "false_positives": 570,
+    "false_negatives": 198378,
+    "true_negatives": 771486,
+    "precision": 0.9773440915775666,
+    "recall": 0.11028089358514938,
+    "f1": 0.19819768988336572,
+    "false_positive_rate": 0.0007382884143119152
+  },
+  "selected_per_attack_metrics": {
+    "DDoS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 128016
+    },
+    "DoS": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "Brute Force": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "Port Scan": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 90819
+    },
+    "Bot": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1953
+    },
+    "Web Attack": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2143
+    },
+    "Infiltration": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 36
+    },
+    "Heartbleed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "selected_multiclass_labels": [
+    "BENIGN",
+    "Bot",
+    "Brute Force",
+    "DDoS",
+    "Infiltration",
+    "Port Scan",
+    "Web Attack"
+  ],
+  "selected_multiclass_confusion_matrix": [
+    [
+      771486,
+      0,
+      570,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1953,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      128016,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      36,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      66351,
+      0,
+      24468,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2022,
+      0,
+      121,
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

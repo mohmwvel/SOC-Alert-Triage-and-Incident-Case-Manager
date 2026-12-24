@@ -16,6 +16,7 @@ from dataset_manager.catalog import add_event, connect, initialize_store, utc_no
 from dataset_manager.errors import DatasetManagerError
 from dataset_manager.evaluate import binary_metrics, confusion_payload, evaluate_experiment
 from dataset_manager.features import usable_columns
+from dataset_manager.integrity import verify_registered_dataset_integrity
 from dataset_manager.registry import source_by_id
 from dataset_manager.splits import load_policy, load_split
 from dataset_manager.storage import assert_inside_store, file_sha256
@@ -85,6 +86,7 @@ def train_experiment(
     *,
     n_estimators: int = 20,
     per_class_limit: int = 2000,
+    validation_per_class_limit: int | None = None,
     random_state: int = 42,
     n_jobs: int = 1,
 ) -> dict:
@@ -115,6 +117,7 @@ def train_experiment(
             raise DatasetManagerError("Test files overlap training or validation")
         train_paths = _paths_for(connection, dataset_id, policy["train"])
         validation_paths = _paths_for(connection, dataset_id, policy["validation"])
+        verify_registered_dataset_integrity(store_dir, dataset_id)
         experiment_id = "exp-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S") + "-" + uuid4().hex[:8]
         artifact_dir = assert_inside_store(
             Path(store_dir) / "experiments" / experiment_id,
@@ -125,7 +128,11 @@ def train_experiment(
             train_paths, feature_columns, spec.label_column, per_class_limit, set()
         )
         validation_x, validation_y, seen_signatures, validation_duplicates, validation_empty = load_split(
-            validation_paths, feature_columns, spec.label_column, per_class_limit, train_signatures
+            validation_paths,
+            feature_columns,
+            spec.label_column,
+            validation_per_class_limit,
+            train_signatures,
         )
         if train_x.empty or validation_x.empty:
             raise DatasetManagerError("Train and validation splits need at least one labelled row")

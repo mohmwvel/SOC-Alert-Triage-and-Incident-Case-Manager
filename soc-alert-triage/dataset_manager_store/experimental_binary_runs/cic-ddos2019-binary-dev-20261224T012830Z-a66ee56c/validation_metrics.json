@@ -1,0 +1,399 @@
+{
+  "status": "development_validation_only",
+  "independent_test": false,
+  "previously_used_external_test_partition": true,
+  "dataset_id": "cic-ddos2019-d5224f73b59f2be7",
+  "model_sha256": "3540451fd460fed8687975ebebac489cb96c77806cc85c05a7965fcd459e6e01",
+  "registered_dataset_role": "test",
+  "rows_scanned": 50063112,
+  "raw_label_counts": {
+    "BENIGN": 56863,
+    "DrDoS_DNS": 5071011,
+    "DrDoS_LDAP": 2179930,
+    "DrDoS_MSSQL": 4522492,
+    "DrDoS_NTP": 1202642,
+    "DrDoS_NetBIOS": 4093279,
+    "DrDoS_SNMP": 5159870,
+    "DrDoS_SSDP": 2610611,
+    "DrDoS_UDP": 3134645,
+    "Syn": 1582289,
+    "TFTP": 20082580,
+    "UDP-lag": 366461,
+    "WebDDoS": 439
+  },
+  "rows_by_file": {
+    "01-12/DrDoS_DNS.csv": 5074413,
+    "01-12/DrDoS_LDAP.csv": 2181542,
+    "01-12/DrDoS_MSSQL.csv": 4524498,
+    "01-12/DrDoS_NTP.csv": 1217007,
+    "01-12/DrDoS_NetBIOS.csv": 4094986,
+    "01-12/DrDoS_SNMP.csv": 5161377,
+    "01-12/DrDoS_SSDP.csv": 2611374,
+    "01-12/DrDoS_UDP.csv": 3136802,
+    "01-12/Syn.csv": 1582681,
+    "01-12/TFTP.csv": 20107827,
+    "01-12/UDPLag.csv": 370605
+  },
+  "sample_counts_by_label": {
+    "BENIGN": 50000,
+    "DrDoS_DNS": 5000,
+    "DrDoS_LDAP": 5000,
+    "DrDoS_MSSQL": 5000,
+    "DrDoS_NTP": 5000,
+    "DrDoS_NetBIOS": 5000,
+    "DrDoS_SNMP": 5000,
+    "DrDoS_SSDP": 5000,
+    "DrDoS_UDP": 5000,
+    "Syn": 5000,
+    "TFTP": 5000,
+    "UDP-lag": 5000,
+    "WebDDoS": 439
+  },
+  "train_counts_by_raw_label": {
+    "BENIGN": 40000,
+    "DrDoS_DNS": 4000,
+    "DrDoS_LDAP": 4000,
+    "DrDoS_MSSQL": 4000,
+    "DrDoS_NTP": 4000,
+    "DrDoS_NetBIOS": 4000,
+    "DrDoS_SNMP": 4000,
+    "DrDoS_SSDP": 4000,
+    "DrDoS_UDP": 4000,
+    "Syn": 4000,
+    "TFTP": 4000,
+    "UDP-lag": 4000,
+    "WebDDoS": 351
+  },
+  "validation_counts_by_raw_label": {
+    "BENIGN": 10000,
+    "DrDoS_DNS": 1000,
+    "DrDoS_LDAP": 1000,
+    "DrDoS_MSSQL": 1000,
+    "DrDoS_NTP": 1000,
+    "DrDoS_NetBIOS": 1000,
+    "DrDoS_SNMP": 1000,
+    "DrDoS_SSDP": 1000,
+    "DrDoS_UDP": 1000,
+    "Syn": 1000,
+    "TFTP": 1000,
+    "UDP-lag": 1000,
+    "WebDDoS": 88
+  },
+  "train_counts_by_binary_class": {
+    "BENIGN": 40000,
+    "MALICIOUS": 44351
+  },
+  "validation_counts_by_binary_class": {
+    "BENIGN": 10000,
+    "MALICIOUS": 11088
+  },
+  "all_invalid_feature_rows_skipped": 0,
+  "nonfinite_feature_cells_coerced_to_nan": 2726472,
+  "split": {
+    "method": "stratified 80/20 by raw label family",
+    "random_state": 42,
+    "train_rows": 84351,
+    "validation_rows": 21088
+  },
+  "selection": {
+    "selected_model": "HistGradientBoosting",
+    "rule": "highest validation F1, then average precision, then model name",
+    "threshold": 0.5
+  },
+  "candidates": [
+    {
+      "name": "ExtraTrees",
+      "parameters": {
+        "n_estimators": 100,
+        "max_depth": 24,
+        "min_samples_leaf": 2,
+        "n_jobs": 2,
+        "random_state": 42
+      },
+      "validation": {
+        "threshold": 0.5,
+        "probability_classes": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "malicious_probability_index": 1,
+        "confusion_matrix_labels": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "confusion_matrix": {
+          "tn": 9991,
+          "fp": 9,
+          "fn": 4,
+          "tp": 11084
+        },
+        "precision": 0.9991886775443973,
+        "recall": 0.9996392496392497,
+        "f1": 0.9994139128082593,
+        "false_positive_rate": 0.0009,
+        "roc_auc": 0.9999981782106783,
+        "average_precision": 0.9999983647769072,
+        "per_attack_family": {
+          "DrDoS_DNS": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "DrDoS_LDAP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_MSSQL": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NetBIOS": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_SNMP": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "DrDoS_SSDP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_UDP": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "Syn": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "TFTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "UDP-lag": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "WebDDoS": {
+            "support": 88,
+            "detected": 87,
+            "recall": 0.9886363636363636
+          }
+        },
+        "fit_seconds": 3.707
+      }
+    },
+    {
+      "name": "RandomForest",
+      "parameters": {
+        "n_estimators": 100,
+        "max_depth": 24,
+        "min_samples_leaf": 2,
+        "n_jobs": 2,
+        "random_state": 42
+      },
+      "validation": {
+        "threshold": 0.5,
+        "probability_classes": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "malicious_probability_index": 1,
+        "confusion_matrix_labels": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "confusion_matrix": {
+          "tn": 9997,
+          "fp": 3,
+          "fn": 5,
+          "tp": 11083
+        },
+        "precision": 0.9997293884178243,
+        "recall": 0.999549062049062,
+        "f1": 0.9996392171011094,
+        "false_positive_rate": 0.0003,
+        "roc_auc": 0.9999991883116882,
+        "average_precision": 0.9999992689560012,
+        "per_attack_family": {
+          "DrDoS_DNS": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "DrDoS_LDAP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_MSSQL": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NetBIOS": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_SNMP": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "DrDoS_SSDP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_UDP": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "Syn": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "TFTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "UDP-lag": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "WebDDoS": {
+            "support": 88,
+            "detected": 86,
+            "recall": 0.9772727272727273
+          }
+        },
+        "fit_seconds": 4.669
+      }
+    },
+    {
+      "name": "HistGradientBoosting",
+      "parameters": {
+        "max_iter": 100,
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 1.0,
+        "early_stopping": true,
+        "random_state": 42
+      },
+      "validation": {
+        "threshold": 0.5,
+        "probability_classes": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "malicious_probability_index": 1,
+        "confusion_matrix_labels": [
+          "BENIGN",
+          "MALICIOUS"
+        ],
+        "confusion_matrix": {
+          "tn": 9999,
+          "fp": 1,
+          "fn": 3,
+          "tp": 11085
+        },
+        "precision": 0.9999097961392748,
+        "recall": 0.9997294372294372,
+        "f1": 0.9998196085505547,
+        "false_positive_rate": 0.0001,
+        "roc_auc": 0.9999999007936506,
+        "average_precision": 0.9999999105494485,
+        "per_attack_family": {
+          "DrDoS_DNS": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "DrDoS_LDAP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_MSSQL": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_NetBIOS": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_SNMP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_SSDP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "DrDoS_UDP": {
+            "support": 1000,
+            "detected": 999,
+            "recall": 0.999
+          },
+          "Syn": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "TFTP": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "UDP-lag": {
+            "support": 1000,
+            "detected": 1000,
+            "recall": 1.0
+          },
+          "WebDDoS": {
+            "support": 88,
+            "detected": 87,
+            "recall": 0.9886363636363636
+          }
+        },
+        "fit_seconds": 4.149
+      }
+    }
+  ],
+  "elapsed_seconds": 2063.393,
+  "disclaimer": "CSV-01-12 was previously used as an external evaluation partition and is repurposed here only for development and validation. These metrics are not independent test or production performance results. Matching feature names and order does not establish feature-unit or extractor semantic equivalence with CIC-IDS2017 or live SOC traffic."
+}

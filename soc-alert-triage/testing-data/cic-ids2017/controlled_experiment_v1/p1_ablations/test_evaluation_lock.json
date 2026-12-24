@@ -1,0 +1,7 @@
+{
+  "locked_at": "2026-12-23T19:09:36+00:00",
+  "experiment_id": "p1_selected_winner",
+  "candidate": "isoforest_76_benign_only",
+  "model_sha256": "51b37a9fc1825cecde00691b49c570aefd49cc51a335d3d1bba462ef40d9e53a",
+  "report_path": "testing-data\\cic-ids2017\\controlled_experiment_v1\\p1_ablations\\test_evaluation_report.json"
+}

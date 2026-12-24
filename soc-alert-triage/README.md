@@ -1,171 +1,139 @@
 # SOC Alert Triage and Incident Case Manager
 
-This app is a small SOC practice project. It helps an analyst review alerts, record decisions, build cases and create reports.
+This folder contains the Streamlit application, detector and data services,
+Dataset Manager, and tests for a local academic SOC workflow demonstration.
+It is not a live SOC/SIEM integration. For full architecture, measured
+limitations, artifact requirements, and dataset provenance, see the
+[repository release guide](../README.md) and [architecture](ARCHITECTURE.md).
 
-# 🚨 OFFICIAL SOC TESTING DATASET — CIC-IDS2017
+## Install and run
 
-**CIC-IDS2017 is the project's official benchmark dataset** for testing SOC detection rules, network threat detection and alert generation.
-
-- Official dataset: https://www.unb.ca/cic/datasets/ids-2017.html
-- Supported categories: DDoS, DoS, FTP/SSH Brute Force, Port Scan, Bot, Web Attack, Infiltration and Heartbleed
-- The data is benchmark testing traffic, not live production traffic.
-- Detection is performed with an Extra Trees feature-based machine-learning model using 78 numeric flow fields.
-- The CIC `Label` column is not used during detection/inference.
-
-```powershell
-python cic_ids2017.py download
-python cic_ids2017.py extract
-python cic_ids2017.py test --force
-python cic_ids2017.py report
-```
-
-In Streamlit, use the sidebar to load:
-
-- **CIC DDoS**
-- **CIC Port Scan**
-- **All CIC-IDS2017 files**
-- **Synthetic**
-
-All-file loading uses the prepared adapted alert CSV in chunks with progress and ETA. Tables show at most 500 rows, and alert review is paged for large datasets.
-
-The review page supports:
-
-- Analyst decisions and notes
-- Timestamped append-only analyst audit history
-- Escalation status and closed-alert workflow
-- Escalation status: Not escalated, Escalated or Closed
-- Incident cases
-- Per-alert feature explanations
-- Duplicate import protection and reset controls
-- Visual model-comparison charts and selected-model confusion-matrix table
-- Downloadable CIC evaluation PDF
-- Production guardrail mode that rejects CIC benchmark Label-column files
-- External Playwright browser smoke test
-- Validation-tuned DDoS/Port Scan thresholds; no unsafe threshold is activated when Wednesday support is insufficient
-- Append-only analyst and case audit history
-- Related-alert matching and MITRE ATT&CK category mapping
-- Data-quality summary and CSV audit export
-- Evaluation run history and architecture documentation
-
-Original files are preserved unchanged in `testing-data/cic-ids2017/original/`. Reset with `python cic_ids2017.py reset`; add `--all` to remove the downloaded ZIP too.
-
-> **WARNING: This is testing data, not live production traffic.**
-
-## Verified evaluation methodology
-
-The strict benchmark trains on Monday-Wednesday capture files and tests on disjoint Thursday-Friday capture files. Duplicate flow records are removed within training, between training and testing, and within testing.
-
-Verified unseen-day results:
-
-- 995,023 test records
-- Precision: 88.05%
-- Recall/detection rate: 24.32%
-- F1: 38.11%
-- False-positive rate: 0.95%
-- True positives: 54,215
-- False positives: 7,361
-- False negatives: 168,752
-- True negatives: 764,695
-
-The report also contains the multiclass confusion matrix and per-attack precision, recall, F1 and support.
-
-## Verified model comparison
-
-A separate cross-day runner compared Extra Trees with Random Forest and Histogram Gradient Boosting:
-
-| Model | Test precision | Test recall | Test F1 | Test FPR |
-|---|---:|---:|---:|---:|
-| ExtraTrees-40 | 97.03% | 18.44% | 30.99% | 0.16% |
-| ExtraTrees-80 | 97.73% | 11.03% | 19.82% | 0.07% |
-| HistGradientBoosting-100 | 62.37% | 0.48% | 0.96% | 0.08% |
-| RandomForest-80 | 59.96% | 0.12% | 0.24% | 0.02% |
-
-The comparison used Monday-Tuesday for training, Wednesday for validation and Thursday-Friday for testing. The test set was not used for tuning or model selection. ExtraTrees-80 was selected using the Wednesday validation metrics.
-
-Validation-tuned DDoS and Port Scan thresholds were also evaluated. Both thresholds were 1.0, so no unsafe class-specific recovery threshold was activated.
-
-Details: `testing-data/cic-ids2017/model_comparison.json`
-
-## Start the app
-
-Open this folder in a terminal:
+Use Python 3.10 or later. From this folder in PowerShell:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open `http://localhost:8501`.
+Open the local URL printed by Streamlit, usually `http://localhost:8501`.
+Pinned model bundles and their feature contracts are versioned in this
+repository. Benchmark CSVs, archives, the local Dataset Manager SQLite
+catalog, and analyst state are not included. The app does not download data or
+models automatically.
 
-The app has five tabs:
+## Models and benchmark profiles
 
-1. Dashboard
-2. Alert list
-3. Review an alert
-4. Incident cases
-5. Dataset Manager
+- **CIC-IDS2017 default:** frozen ExtraTrees-80 model, 78 ordered numeric
+  features, output classes `BENIGN` and `Brute Force`. It is not a detector for
+  all CIC-IDS2017 attack families; in particular, it does not have a DDoS
+  output class. Raw MachineLearning CSVs may lack timestamps and IP metadata.
+- **CIC-DDoS2019:** opt-in experimental HistGradientBoosting binary model.
+  It outputs generic BENIGN/MALICIOUS predictions, not attack-family labels.
+  Its development/validation data reused a previously evaluated test-only
+  partition, so its score is not independent generalization evidence.
+- **Other CIC-IDS2017 experimental detectors:** optional and disabled by
+  default; they do not replace the frozen default detector.
 
-Upload a valid SOC alert CSV or a CIC-IDS2017 MachineLearning CSV. An unrelated
-CSV is rejected with a clear schema warning.
+The CIC-DDoS2019 `CSV-01-12` archive is test-only. Do not assign its files to
+train/validation, build a training feature map from them, or train on them.
+For registered sources, select **Benchmark testing** →
+**CIC-DDoS2019 (Development Model)** → **Registered extracted CSV**, select a
+file, then click **Verify and load selected CSV**. Smaller compatible files can
+use **Upload a CSV**. The app verifies the registered file before inference,
+scores in chunks, and routes alerts to the shared review and case workflow.
 
-## Dataset Manager CLI
+The binary model's `Label` column is optional and is never used for scoring.
+Its `DDoS` SOC event type means only that the model predicted MALICIOUS; it is
+not attack-family classification. Large scored alert sets are retained in
+memory by the existing dashboard.
 
-The isolated Dataset Manager stores data under `dataset_manager_store/`. It never
-changes the live SOC detector.
+## CIC-IDS2017 data and reports
+
+Official dataset: <https://www.unb.ca/cic/datasets/ids-2017.html>. From this
+folder, the optional official download/extract flow is:
+
+```powershell
+python cic_ids2017.py download
+python cic_ids2017.py extract
+python cic_ids2017.py report
+```
+
+To run the separate offline CIC-IDS2017 adaptation/evaluation pipeline:
+
+```powershell
+python cic_ids2017.py test
+```
+
+This command may train the separate `cic_feature_classifier.joblib` artifact
+if it is missing. `python cic_ids2017.py test --force` retrains that artifact
+and rewrites local reports; neither command is routine dashboard startup or
+final verification. This offline model/report is separate from the app's
+frozen ExtraTrees-80 default. See the release guide for the reported test
+metrics and the distinction between those model paths.
+
+## Dataset Manager
+
+The manager keeps its SQLite catalog, imported data, and experiment outputs in
+the ignored `dataset_manager_store/` directory. For example:
 
 ```powershell
 python -m dataset_manager init
 python -m dataset_manager discover --search-dir testing-data\cic-ids2017\original
-python -m dataset_manager validate --dataset cic-ids2017-local --sample-rows 10000
+python -m dataset_manager validate --dataset cic-ids2017-local
 python -m dataset_manager map --dataset cic-ids2017-local
-python -m dataset_manager train --dataset cic-ids2017-local --estimators 20 --per-class-limit 2000
 python -m dataset_manager status
+```
+
+Experimental training is optional and requires passing license, schema,
+label, and quality checks plus valid split roles:
+
+```powershell
+python -m dataset_manager train --dataset cic-ids2017-local --estimators 20 --per-class-limit 2000
 python -m dataset_manager evaluate --experiment EXPERIMENT_ID
 ```
 
-`train` trains only on the registered train/validation split and does not open
-the held-out test split. `evaluate` is a separate explicit action that opens test
-data once. Approval records a decision and never installs or activates the model.
+Training writes an isolated experiment and never installs or replaces the
+frozen detector. `CSV-01-12` CIC-DDoS2019 contains only the test split and
+cannot be used for Dataset Manager training. The explicit external evaluator
+is a separate read-only workflow:
 
-## Run tests
+```powershell
+python -m dataset_manager evaluate-frozen-external --dataset cic-ddos2019-d5224f73b59f2be7
+```
+
+It verifies registered dataset integrity before reading CSV rows and writes a
+local report. It does not retrain the frozen model.
+
+## Alert handling and tests
+
+The dashboard supports SOC alert CSVs and the selected benchmark routes.
+Analysts can record True Positive/False Positive/Needs Review decisions, notes,
+and escalation status; create and update incident cases; inspect timelines;
+and export case TXT/PDF/CSV reports. Review, case, and audit state is local and
+ignored by Git. Benchmark data is not production traffic.
+
+Run the complete test suite:
 
 ```powershell
 python -m pytest -q
+python -m compileall -q .
+git diff --check
 ```
 
-Current verified result: **39 passed, 2 skipped**. Run the external UI smoke test
-with `python ui_smoke_test.py`.
+The optional Playwright browser smoke test is `python ui_smoke_test.py`; if
+needed, install its browser with `python -m playwright install chromium`.
 
-## Features
+## Local artifacts and reset warning
 
-- Dashboard with alert and case counts
-- Host, severity, text and priority filters
-- Alert data-quality warnings
-- Saved analyst decisions and notes
-- Case creation, editing and status changes
-- Alert timeline
-- TXT and PDF case reports
-- CSV export for all cases
-- CSV upload for a new alert file
+The CIC-IDS2017 dashboard model, offline model, CIC experiment models,
+feature contracts, JSON manifests, and reports are included and hash-checked
+where configured. CIC-IDS2017 and CIC-DDoS2019 raw CSVs/archives and the
+Dataset Manager SQLite catalog are excluded. The DDoS model bundle and
+validation metrics are included, but registered CSV scoring requires importing
+an authorized archive locally with the Dataset Manager instructions above.
 
-## Why an alert priority score exists
-
-The score is a simple way to sort the work queue. It is not proof that an alert is a real attack.
-
-- High severity: 60
-- Medium severity: 35
-- Low severity: 15
-- Data problem: plus 15
-- Not reviewed or Needs Review: plus 10
-
-The final score is 0-100:
-
-- 70-100: High
-- 40-69: Medium
-- 0-39: Low
-
-## Data and safety
-
-The project uses synthetic data. It does not connect to real users, devices or security tools. It keeps broken records instead of silently deleting them so the problem can be reviewed.
+`python cic_ids2017.py reset` deletes local CIC-IDS2017 extracted data,
+reports, and model artifacts; `--all` also deletes its downloaded archive.
+Back up needed files before using reset.

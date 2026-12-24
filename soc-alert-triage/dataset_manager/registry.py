@@ -29,6 +29,14 @@ class SourceSpec:
 
 
 _CIC_EXCLUDED = ("Label", "Timestamp", "Source IP", "Destination IP")
+_CIC_DDOS2019_EXCLUDED = (
+    "Label",
+    "Timestamp",
+    "Source IP",
+    "Destination IP",
+    "Flow ID",
+    "Unnamed: 0",
+)
 
 
 def _cic_ids2017_spec() -> SourceSpec:
@@ -72,6 +80,10 @@ def approved_sources() -> tuple[SourceSpec, ...]:
         "UNB CIC dataset terms for academic and research use. "
         "See the official dataset page."
     )
+    ddos2019_license = (
+        "CICDDoS2019 may be redistributed, republished, and mirrored in any form; "
+        "any use or redistribution must cite the dataset and its related published paper."
+    )
     unsw_license = (
         "UNSW Canberra research dataset terms. See the official project page."
     )
@@ -99,13 +111,13 @@ def approved_sources() -> tuple[SourceSpec, ...]:
             publisher="UNB Canadian Institute for Cybersecurity",
             official_page="https://www.unb.ca/cic/datasets/ddos-2019.html",
             schema_family="cic-flowmeter",
-            license_name=cic_license,
+            license_name=ddos2019_license,
             allowed_use=research,
             download_url=None,
             checksum_sha256=None,
             label_column="Label",
-            excluded_columns=_CIC_EXCLUDED,
-            required_columns=("Label",),
+            excluded_columns=_CIC_DDOS2019_EXCLUDED,
+            required_columns=("Label", "Timestamp"),
             train_files=(),
             validation_files=(),
             test_files=(),

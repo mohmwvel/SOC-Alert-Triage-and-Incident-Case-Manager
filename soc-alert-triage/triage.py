@@ -5,6 +5,7 @@ All data used with this tool is synthetic.
 
 from pathlib import Path
 from datetime import datetime, timezone
+import logging
 
 import pandas as pd
 import json
@@ -96,8 +97,178 @@ def explain_flow(row, model, feature_columns):
     return "Top model features: " + "; ".join(parts)
 
 
-def _convert_cic_csv(path):
+def _convert_cic_csv_dual_layer(path, budget="1pct"):
+    """Score raw CIC-IDS2017 CSV using the optional experimental dual-layer detector."""
+    from detector_service import (
+        EXPERIMENTAL_DUAL_LAYER_ID,
+        get_detector_spec,
+        load_dual_layer_bundle,
+        score_cic_chunk_dual_layer,
+    )
+
+    spec = get_detector_spec(EXPERIMENTAL_DUAL_LAYER_ID)
+    bundle = load_dual_layer_bundle()
+    now_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    converted = []
+    for chunk_number, chunk in enumerate(pd.read_csv(
+        path, dtype=str, chunksize=100_000, low_memory=False
+    ), start=1):
+        chunk.columns = [str(column).strip() for column in chunk.columns]
+        if "Label" not in chunk.columns:
+            return None
+        scored = score_cic_chunk_dual_layer(chunk, bundle, budget=budget)
+        mask = scored["flagged"]
+        if not mask.any():
+            continue
+        detected = chunk.loc[mask].copy()
+        det_scored = scored.loc[mask]
+        labels = detected["Label"].fillna("").map(str).map(str.strip)
+        timestamp = detected["Timestamp"].fillna("") if "Timestamp" in detected.columns else pd.Series("", index=detected.index)
+        source_ip = detected["Source IP"].fillna("unknown") if "Source IP" in detected.columns else pd.Series("unknown", index=detected.index)
+        destination_port = detected["Destination Port"].fillna("unknown") if "Destination Port" in detected.columns else pd.Series("unknown", index=detected.index)
+        alert_ids = [f"DUAL-{chunk_number * 100_000 + offset:08d}" for offset in range(len(detected))]
+
+        converted.append(pd.DataFrame({
+            "alert_id": alert_ids,
+            "timestamp": timestamp.astype(str).str.strip(),
+            "source": "CIC-IDS2017",
+            "username": "unknown",
+            "host": [
+                f"Port {str(v).strip()}" if str(v).strip() and str(v).strip().lower() != "unknown" else "Unknown port"
+                for v in destination_port.tolist()
+            ],
+            "source_ip": source_ip.astype(str).str.strip(),
+            "event_type": det_scored["event_type"].tolist(),
+            "description": [
+                f"Dual-layer experimental alert ({reason}); destination port={str(p).strip()}"
+                for reason, p in zip(det_scored["detection_reason"].tolist(), destination_port.tolist())
+            ],
+            "severity_hint": ["high" if (l1 >= 0.15) else "medium" for l1 in det_scored["layer1_score"].tolist()],
+            "cic_original_label": labels.tolist(),
+            "destination_port": destination_port.astype(str).str.strip(),
+            "feature_explanation": det_scored["detection_reason"].tolist(),
+            "mitre_technique_id": ["N/A"] * len(detected),
+            "mitre_technique_name": ["Experimental Anomaly"] * len(detected),
+            "detector": [spec.detector_id] * len(detected),
+            "model_version": [spec.model_version] * len(detected),
+            "detection_score": [round(float(s), 6) for s in det_scored["detection_score"].tolist()],
+            "detection_threshold": det_scored["threshold_used"].tolist(),
+            "detection_timestamp": [now_utc] * len(detected),
+            "detection_reason": det_scored["detection_reason"].tolist(),
+        }))
+    if not converted:
+        raise ValueError(
+            "The experimental dual-layer detector generated no alerts for this CSV."
+        )
+    return pd.concat(converted, ignore_index=True)
+
+
+def _convert_cic_csv_isoforest(path):
+    """Score raw CIC-IDS2017 CSV using the optional benign-only anomaly detector."""
+    from detector_service import (
+        EXPERIMENTAL_ISOFOREST_ID,
+        get_detector_spec,
+        load_isoforest_bundle,
+        score_cic_chunk_isoforest,
+    )
+
+    spec = get_detector_spec(EXPERIMENTAL_ISOFOREST_ID)
+    bundle = load_isoforest_bundle()
+    now_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    converted = []
+    for chunk_number, chunk in enumerate(pd.read_csv(
+        path, dtype=str, chunksize=100_000, low_memory=False
+    ), start=1):
+        chunk.columns = [str(column).strip() for column in chunk.columns]
+        if "Label" not in chunk.columns:
+            return None
+
+        scored = score_cic_chunk_isoforest(chunk, bundle)
+        mask = scored["flagged"]
+        if not mask.any():
+            continue
+        detected = chunk.loc[mask]
+        det_scored = scored.loc[mask]
+        labels = detected["Label"].fillna("").map(str).str.strip()
+        timestamp = (
+            detected["Timestamp"].fillna("")
+            if "Timestamp" in detected.columns
+            else pd.Series("", index=detected.index)
+        )
+        source_ip = (
+            detected["Source IP"].fillna("unknown")
+            if "Source IP" in detected.columns
+            else pd.Series("unknown", index=detected.index)
+        )
+        destination_port = (
+            detected["Destination Port"].fillna("unknown")
+            if "Destination Port" in detected.columns
+            else pd.Series("unknown", index=detected.index)
+        )
+        converted.append(pd.DataFrame({
+            "alert_id": [
+                f"ISO76-{chunk_number * 100_000 + offset:08d}"
+                for offset in range(len(detected))
+            ],
+            "timestamp": timestamp.astype(str).str.strip(),
+            "source": "CIC-IDS2017",
+            "username": "unknown",
+            "host": [
+                f"Port {str(port).strip()}"
+                if str(port).strip() and str(port).strip().lower() != "unknown"
+                else "Unknown port"
+                for port in destination_port.tolist()
+            ],
+            "source_ip": source_ip.astype(str).str.strip(),
+            "event_type": det_scored["event_type"].tolist(),
+            "description": [
+                f"Experimental anomaly alert ({reason}); destination port={str(port).strip()}"
+                for reason, port in zip(
+                    det_scored["detection_reason"].tolist(),
+                    destination_port.tolist(),
+                )
+            ],
+            "severity_hint": ["medium"] * len(detected),
+            "cic_original_label": labels.tolist(),
+            "destination_port": destination_port.astype(str).str.strip(),
+            "feature_explanation": det_scored["detection_reason"].tolist(),
+            "mitre_technique_id": ["N/A"] * len(detected),
+            "mitre_technique_name": ["Unclassified anomaly"] * len(detected),
+            "detector": [spec.detector_id] * len(detected),
+            "model_version": [spec.model_version] * len(detected),
+            "detection_score": [
+                round(float(score), 6)
+                for score in det_scored["detection_score"].tolist()
+            ],
+            "detection_threshold": det_scored["threshold_used"].tolist(),
+            "detection_timestamp": [now_utc] * len(detected),
+            "detection_reason": det_scored["detection_reason"].tolist(),
+        }))
+
+    if not converted:
+        raise ValueError(
+            "The experimental IsolationForest generated no anomaly alerts for this CSV."
+        )
+    return pd.concat(converted, ignore_index=True)
+
+
+def _convert_cic_csv(path, detector_id=None, dual_layer_budget="1pct"):
     """Convert raw CIC-IDS2017 CSV chunks into the existing SOC alert schema."""
+    from detector_service import (
+        DEFAULT_DETECTOR_ID,
+        EXPERIMENTAL_DUAL_LAYER_ID,
+        EXPERIMENTAL_ISOFOREST_ID,
+        get_detector_spec,
+    )
+
+    chosen_detector = detector_id or DEFAULT_DETECTOR_ID
+    if chosen_detector == EXPERIMENTAL_DUAL_LAYER_ID:
+        return _convert_cic_csv_dual_layer(path, budget=dual_layer_budget)
+    if chosen_detector == EXPERIMENTAL_ISOFOREST_ID:
+        return _convert_cic_csv_isoforest(path)
+
+    spec = get_detector_spec(DEFAULT_DETECTOR_ID)
+    now_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     comparison_dir = BASE_DIR / "testing-data" / "cic-ids2017"
     model_path = comparison_dir / "best_feature_classifier.joblib"
     features_path = comparison_dir / "best_feature_columns.json"
@@ -211,6 +382,12 @@ def _convert_cic_csv(path):
                 mitre_mapping(category)[1]
                 for category in detected_categories.tolist()
             ],
+            "detector": [spec.detector_id] * len(detected),
+            "model_version": [spec.model_version] * len(detected),
+            "detection_score": ["predict_proba"] * len(detected),
+            "detection_threshold": [json.dumps(category_thresholds) if category_thresholds else "model_default"] * len(detected),
+            "detection_timestamp": [now_utc] * len(detected),
+            "detection_reason": explanations,
         }))
 
     if not converted:
@@ -221,9 +398,164 @@ def _convert_cic_csv(path):
     return pd.concat(converted, ignore_index=True)
 
 
+def _convert_cic_ddos2019_csv(path, chunk_size=100_000):
+    """Convert CIC-DDoS2019 CSV chunks to SOC alerts using its binary model."""
+    from detector_service import (
+        EXPERIMENTAL_CIC_DDOS2019_ID,
+        get_detector_spec,
+        load_ddos2019_binary_bundle,
+        score_cic_ddos2019_chunk,
+    )
+
+    if chunk_size < 1:
+        raise ValueError("CIC-DDoS2019 chunk size must be positive")
+
+    if hasattr(path, "seek"):
+        path.seek(0)
+    try:
+        header = pd.read_csv(path, dtype=str, nrows=0, low_memory=False)
+    except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as err:
+        raise ValueError(f"The CIC-DDoS2019 CSV header could not be read: {err}") from err
+    normalized_columns = [str(column).strip() for column in header.columns]
+    header.columns = normalized_columns
+    duplicate_columns = sorted({
+        column for column in normalized_columns if normalized_columns.count(column) > 1
+    })
+    if duplicate_columns:
+        raise ValueError(
+            "CIC-DDoS2019 CSV has duplicate normalized columns: "
+            + ", ".join(duplicate_columns)
+        )
+
+    bundle = load_ddos2019_binary_bundle()
+    missing_features = [
+        feature for feature in bundle["features"] if feature not in header.columns
+    ]
+    if missing_features:
+        raise ValueError(
+            "CIC-DDoS2019 CSV is incompatible with the saved 78-feature model; "
+            "missing: " + ", ".join(missing_features)
+        )
+
+    if hasattr(path, "seek"):
+        path.seek(0)
+    spec = get_detector_spec(EXPERIMENTAL_CIC_DDOS2019_ID)
+    now_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    converted = []
+    row_offset = 0
+    invalid_rows = 0
+    for chunk_number, chunk in enumerate(pd.read_csv(
+        path,
+        dtype=str,
+        chunksize=chunk_size,
+        low_memory=False,
+    ), start=1):
+        chunk.columns = [str(column).strip() for column in chunk.columns]
+        scored = score_cic_ddos2019_chunk(chunk, bundle)
+        invalid_rows += int((~scored["valid_features"]).sum())
+        positive_positions = scored["flagged"].to_numpy().nonzero()[0]
+        if len(positive_positions):
+            detected = chunk.iloc[positive_positions].copy()
+            detected_scores = scored.iloc[positive_positions]
+            source_ip = (
+                detected["Source IP"].fillna("unknown").astype(str).str.strip()
+                if "Source IP" in detected.columns
+                else pd.Series("unknown", index=detected.index)
+            )
+            destination_port = (
+                detected["Destination Port"].fillna("unknown").astype(str).str.strip()
+            )
+            timestamps = (
+                detected["Timestamp"].fillna("").astype(str).str.strip()
+                if "Timestamp" in detected.columns
+                else pd.Series("", index=detected.index)
+            )
+            labels = (
+                detected["Label"].fillna("").astype(str).str.strip()
+                if "Label" in detected.columns
+                else pd.Series("", index=detected.index)
+            )
+            alert_ids = [
+                f"DD19-{row_offset + int(position):012d}"
+                for position in positive_positions
+            ]
+            reasons = [
+                (
+                    "Experimental CIC-DDoS2019 binary detector predicted MALICIOUS "
+                    f"(score={float(score):.6f}, threshold={bundle['threshold']:.2f}); "
+                    "not an attack-family classification"
+                )
+                for score in detected_scores["detection_score"].tolist()
+            ]
+            converted.append(pd.DataFrame({
+                "alert_id": alert_ids,
+                "timestamp": timestamps.to_numpy(),
+                "source": "CIC-DDoS2019",
+                "username": "unknown",
+                "host": [
+                    f"Port {port}" if port and port.lower() != "unknown" else "Unknown port"
+                    for port in destination_port.tolist()
+                ],
+                "source_ip": source_ip.to_numpy(),
+                "event_type": ["DDoS"] * len(detected),
+                "description": reasons,
+                "severity_hint": ["high"] * len(detected),
+                "cic_original_label": labels.to_numpy(),
+                "destination_port": destination_port.to_numpy(),
+                "feature_explanation": reasons,
+                "mitre_technique_id": ["T1498"] * len(detected),
+                "mitre_technique_name": ["Network Denial of Service"] * len(detected),
+                "detector": [spec.detector_id] * len(detected),
+                "model_version": [spec.model_version] * len(detected),
+                "detection_score": [
+                    round(float(score), 6)
+                    for score in detected_scores["detection_score"].tolist()
+                ],
+                "detection_threshold": [f"{bundle['threshold']:.2f}"] * len(detected),
+                "detection_timestamp": [now_utc] * len(detected),
+                "detection_reason": reasons,
+            }))
+
+        row_offset += len(chunk)
+        if chunk_number % 20 == 0:
+            logging.info(
+                "CIC-DDoS2019 detector processed %s rows; %s alerts; %s invalid rows skipped",
+                f"{row_offset:,}",
+                f"{sum(len(frame) for frame in converted):,}",
+                f"{invalid_rows:,}",
+            )
+
+    if invalid_rows:
+        logging.warning(
+            "CIC-DDoS2019 detector skipped %s rows with no usable feature values",
+            f"{invalid_rows:,}",
+        )
+    if not converted:
+        return pd.DataFrame(columns=[
+            *REQUIRED_COLUMNS,
+            "cic_original_label",
+            "destination_port",
+            "feature_explanation",
+            "mitre_technique_id",
+            "mitre_technique_name",
+            "detector",
+            "model_version",
+            "detection_score",
+            "detection_threshold",
+            "detection_timestamp",
+            "detection_reason",
+        ])
+    return pd.concat(converted, ignore_index=True)
+
+
 # ---------- Alerts ----------
 
-def load_alerts(path=ALERTS_FILE):
+def load_alerts(
+    path=ALERTS_FILE,
+    detector_id=None,
+    dual_layer_budget="1pct",
+    dataset_id=None,
+):
     """Read the alert file. Raise ValueError with a clear message if columns are missing."""
     try:
         probe = pd.read_csv(path, dtype=str, nrows=5, low_memory=False)
@@ -231,10 +563,47 @@ def load_alerts(path=ALERTS_FILE):
     except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as err:
         raise ValueError(f"The CSV could not be read: {err}") from err
 
-    if "Label" in probe.columns:
+    from detector_service import (
+        DEFAULT_DETECTOR_ID,
+        DDOS2019_DATASET_ID,
+        EXPERIMENTAL_CIC_DDOS2019_ID,
+    )
+
+    if dataset_id == DDOS2019_DATASET_ID:
+        if detector_id not in (None, EXPERIMENTAL_CIC_DDOS2019_ID):
+            raise ValueError(
+                "CIC-DDoS2019 requires its registered experimental binary detector."
+            )
+        df = _convert_cic_ddos2019_csv(path)
+    elif dataset_id is not None and dataset_id != "cic-ids2017":
+        raise ValueError(f"Unknown dataset routing ID: {dataset_id}")
+    elif detector_id == EXPERIMENTAL_CIC_DDOS2019_ID:
+        raise ValueError(
+            "The CIC-DDoS2019 detector requires explicit CIC-DDoS2019 dataset routing."
+        )
+    elif "Label" in probe.columns:
+        if dataset_id == "cic-ids2017" and detector_id not in (
+            None,
+            DEFAULT_DETECTOR_ID,
+        ):
+            from detector_service import (
+                EXPERIMENTAL_DUAL_LAYER_ID,
+                EXPERIMENTAL_ISOFOREST_ID,
+            )
+            if detector_id not in (
+                EXPERIMENTAL_DUAL_LAYER_ID,
+                EXPERIMENTAL_ISOFOREST_ID,
+            ):
+                raise ValueError(
+                    "Selected detector is incompatible with CIC-IDS2017 routing."
+                )
         if hasattr(path, "seek"):
             path.seek(0)
-        converted = _convert_cic_csv(path)
+        converted = _convert_cic_csv(
+            path,
+            detector_id=detector_id,
+            dual_layer_budget=dual_layer_budget,
+        )
         if converted is not None:
             df = converted
         else:
@@ -731,7 +1100,9 @@ def export_cases_csv(cases, alerts, reviews):
             "timestamp", "host", "source", "severity_hint", "decision",
             "note", "data_problem",
         ])
-    return pd.DataFrame(rows)
+    from soc_health import sanitize_dataframe_for_csv
+
+    return sanitize_dataframe_for_csv(pd.DataFrame(rows))
 
 
 def case_report_pdf(case_row, alerts, reviews):

@@ -20,19 +20,35 @@ def role_for_filename(file_name: str, spec: SourceSpec) -> str:
         return "validation"
     if file_name in spec.train_files:
         return "train"
-    lowered = file_name.lower()
+    lowered = file_name.replace("\\", "/").lower()
     if spec.source_id == "cic-ids2017" and ("thursday" in lowered or "friday" in lowered):
         return "test"
+    if spec.source_id == "cic-ddos2019":
+        day_parts = {
+            part.removeprefix("csv-")
+            for part in lowered.split("/")
+        }
+        if "01-12" in day_parts:
+            return "test"
+        if "03-11" in day_parts:
+            return "train"
     return "unassigned"
 
 
 def enforce_role(spec: SourceSpec, file_name: str, role: str) -> None:
-    """Fail closed when a protected CIC-IDS2017 day would be used to fit or tune."""
+    """Fail closed when a protected later-day capture would be used to fit or tune."""
     if role not in {"train", "validation"}:
         return
     lowered = file_name.lower()
     if spec.source_id == "cic-ids2017" and ("thursday" in lowered or "friday" in lowered):
         raise LeakageError(f"{file_name} is a protected CIC-IDS2017 test day")
+    if spec.source_id == "cic-ddos2019":
+        day_parts = {
+            part.removeprefix("csv-")
+            for part in lowered.replace("\\", "/").split("/")
+        }
+        if "01-12" in day_parts:
+            raise LeakageError(f"{file_name} is the later CIC-DDoS2019 test day")
     if file_name in spec.protected_test_files or file_name in spec.test_files:
         raise LeakageError(f"{file_name} is in the protected test set")
 
@@ -133,11 +149,11 @@ def load_split(
     files: list[Path],
     feature_columns: list[str],
     label_column: str,
-    per_class_limit: int,
+    per_class_limit: int | None,
     exclude_signatures: set[str] | None = None,
 ) -> tuple[pd.DataFrame, pd.Series, set[str], int, int]:
-    """Load a deduplicated per-class sample. Signatures cover every unique row, not only the sample."""
-    if per_class_limit <= 0:
+    """Load a deduplicated sample. Pass per_class_limit=None for natural distribution."""
+    if per_class_limit is not None and per_class_limit <= 0:
         raise DatasetManagerError("per_class_limit must be positive")
     frames: dict[str, list[pd.DataFrame]] = {}
     targets: dict[str, list[pd.Series]] = {}
@@ -172,7 +188,7 @@ def load_split(
                     continue
                 signatures.add(signature)
                 target = target_for_label(label)
-                if counts.get(target, 0) >= per_class_limit:
+                if per_class_limit is not None and counts.get(target, 0) >= per_class_limit:
                     continue
                 keep_index.append(index)
                 keep_targets.append(target)
