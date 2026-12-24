@@ -1,3 +1,15 @@
+
+<img width="1912" height="862" alt="image" src="https://github.com/user-attachments/assets/50af2599-0a04-41ea-a6a8-58d49618a6f0" />
+
+
+
+
+
+
+
+
+
+
 # SOC Alert Triage and Incident Case Manager
 
 A local academic SOC workflow demonstration. It turns supported CSV inputs into
