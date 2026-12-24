@@ -909,6 +909,17 @@ def add_reviews(alerts, reviews):
 
 # ---------- Cases ----------
 
+CASE_ALERT_OPTION_LIMIT = 500
+
+
+def selectable_case_alert_ids(alert_ids, excluded_alert_ids=()):
+    """Keep Streamlit case selectors small enough to remain responsive."""
+    excluded = set(excluded_alert_ids)
+    return [
+        alert_id for alert_id in alert_ids if alert_id not in excluded
+    ][:CASE_ALERT_OPTION_LIMIT]
+
+
 def load_cases(path=CASES_FILE):
     """Return all cases. Empty table if none exist yet."""
     if not Path(path).exists():
@@ -1105,6 +1116,19 @@ def export_cases_csv(cases, alerts, reviews):
     return sanitize_dataframe_for_csv(pd.DataFrame(rows))
 
 
+def case_report_notice(case_row, alerts):
+    """Describe the data correctly in a case report without overstating alerts."""
+    sources = set(case_alerts(case_row, alerts)["source"].fillna("").astype(str))
+    if sources.intersection({"CIC-DDoS2019", "CIC-IDS2017"}):
+        return (
+            "Benchmark testing data only; not live production traffic. "
+            "An alert is a sign to check, not proof of an attack."
+        )
+    if sources == {"Synthetic"}:
+        return "Synthetic data only. An alert is a sign to check, not proof of an attack."
+    return "An alert is a sign to check, not proof of an attack."
+
+
 def case_report_pdf(case_row, alerts, reviews):
     """Create a one-page-style PDF report for a case."""
     from io import BytesIO
@@ -1121,10 +1145,7 @@ def case_report_pdf(case_row, alerts, reviews):
         Paragraph(f"Title: {case_row['title']}", styles["Heading2"]),
         Paragraph(f"Owner: {case_row['owner']}", styles["Normal"]),
         Paragraph(f"Status: {case_row['status']}", styles["Normal"]),
-        Paragraph(
-            "Synthetic data only. An alert is a sign to check, not proof of an attack.",
-            styles["Italic"],
-        ),
+        Paragraph(case_report_notice(case_row, alerts), styles["Italic"]),
         Spacer(1, 12),
     ]
 

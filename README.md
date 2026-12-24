@@ -18,6 +18,10 @@ case and evaluation reports. It does not connect to a real SIEM, network, or
 production environment. **An alert is a signal to investigate, not proof of an
 attack.**
 
+> **End-to-end demo:** [DEMO.md](DEMO.md) contains the reproduction steps,
+> recorded CIC-DDoS2019 run counts, and screenshots of scoring, alert triage,
+> case creation, and PDF export.
+
 # 🚨 OFFICIAL SOC TESTING DATASET — CIC-IDS2017
 
 **CIC-IDS2017 is the project's official benchmark dataset** for testing
@@ -79,11 +83,12 @@ provenance and experiments in a local SQLite catalog. See
 | Other CIC-IDS2017 experiments | Optional IsolationForest and dual-layer routes. | Disabled by default; benchmark experiments only, not replacements for the frozen default detector. |
 
 As a functional smoke test, the registered CIC-DDoS2019 `UDPLag.csv` file
-processed 370,605 rows and produced 366,674 generic malicious alerts. This is a
-single file from the previously used test-only partition, **not an independent
-performance result**. CIC-IDS2017 MachineLearning CSVs may not contain
-timestamps or IP addresses; the app marks missing metadata rather than
-inventing it.
+processed 370,605 rows: 366,674 generic malicious alerts and 3,931 benign
+predictions (threshold 0.50; zero invalid rows). This is a single file from the
+previously used test-only partition, **not an independent performance result**.
+The model does not identify DDoS attack families. CIC-IDS2017 MachineLearning
+CSVs may not contain timestamps or IP addresses; the app marks missing
+metadata rather than inventing it.
 
 ### Dataset Manager boundary
 

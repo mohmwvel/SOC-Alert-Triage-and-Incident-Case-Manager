@@ -31,6 +31,7 @@ from triage import (
     search_alerts,
     add_priority,
     case_report_pdf,
+    selectable_case_alert_ids,
     get_alert_audit,
     load_audit,
     get_case_audit,
@@ -921,7 +922,7 @@ with tab_cases:
     with st.form("new_case", clear_on_submit=True):
         title = st.text_input("Case title", placeholder="e.g. Suspicious VPN logins for one user")
         owner = st.text_input("Case owner", placeholder="e.g. Analyst name")
-        case_alert_options = alerts["alert_id"].tolist()[:500]
+        case_alert_options = selectable_case_alert_ids(alerts["alert_id"])
         picked = st.multiselect(
             "Alerts to include (first 500 for fast selection)",
             case_alert_options,
@@ -996,8 +997,14 @@ with tab_cases:
 
         st.markdown("**Add more alerts to this case**")
         already = set(case_row["alert_ids"].split(";"))
-        extra_options = [a for a in alerts["alert_id"].tolist() if a not in already]
-        extra = st.multiselect("Alerts to add", extra_options, key="extra_pick")
+        extra_options = selectable_case_alert_ids(
+            alerts["alert_id"], excluded_alert_ids=already
+        )
+        extra = st.multiselect(
+            "Alerts to add (first 500 available)",
+            extra_options,
+            key="extra_pick",
+        )
         if st.button("Add alerts"):
             if extra:
                 add_alerts_to_case(case_pick, extra, alerts)

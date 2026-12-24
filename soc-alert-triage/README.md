@@ -5,6 +5,8 @@ Dataset Manager, and tests for a local academic SOC workflow demonstration.
 It is not a live SOC/SIEM integration. For full architecture, measured
 limitations, artifact requirements, and dataset provenance, see the
 [repository release guide](../README.md) and [architecture](ARCHITECTURE.md).
+The [end-to-end demo](../DEMO.md) includes run instructions and screenshots
+for CIC-DDoS2019 scoring, alert review, case creation, and PDF export.
 
 ## Install and run
 

@@ -167,6 +167,16 @@ def test_adding_alerts_to_case_ignores_duplicates(tmp_path, alerts):
     assert triage.load_cases(path).iloc[0]["alert_ids"] == "A001;A004;A012"
 
 
+def test_case_alert_selector_excludes_linked_alerts_and_caps_options():
+    alert_ids = [f"A{i:03}" for i in range(600)]
+    options = triage.selectable_case_alert_ids(
+        alert_ids, excluded_alert_ids={"A000", "A001"}
+    )
+    assert len(options) == 500
+    assert options[0] == "A002"
+    assert options[-1] == "A501"
+
+
 def test_timeline_is_in_time_order_and_undated_alerts_go_last(tmp_path, alerts):
     path = tmp_path / "c.csv"
     case_id = triage.create_case("Test", "Analyst 1", ["A018", "A020", "A001"], alerts, path=path)
@@ -245,6 +255,14 @@ def test_pdf_report_starts_with_pdf_header(tmp_path, alerts):
     pdf = triage.case_report_pdf(case_row, alerts, triage.load_reviews(tmp_path / "none.csv"))
     assert case_id == "C001"
     assert pdf.startswith(b"%PDF")
+
+
+def test_case_report_notice_identifies_benchmark_data_as_testing_only(alerts):
+    benchmark_alerts = alerts.copy()
+    benchmark_alerts.loc[benchmark_alerts["alert_id"] == "A001", "source"] = "CIC-DDoS2019"
+    notice = triage.case_report_notice({"alert_ids": "A001"}, benchmark_alerts)
+    assert "Benchmark testing data only" in notice
+    assert "not live production traffic" in notice
 
 
 def test_cic_category_mapping_is_explicit():
